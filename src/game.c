@@ -32,7 +32,7 @@ void start_game(void)
     center_text("  _____                     ______ _           _            ", term_cols);
     center_text(" /  ___|                    | ___ \\ |         | |           ", term_cols);
     center_text(" \\ `--. _ __   __ _  ___ ___| |_/ / | __ _ ___| |_ ___ _ __ ", term_cols);
-    center_text("  `--. \\ '_ \ / _` |/ __/ _ \\ ___ \\ |/ _` / __| __/ _ \\ '__|", term_cols);
+    center_text("  `--. \\ '_ \\ / _` |/ __/ _ \\ ___ \\ |/ _` / __| __/ _ \\ '__|", term_cols);
     center_text(" /\\__/ / |_) | (_| | (_|  __/ |_/ / | (_| \\__ \\ ||  __/ |   ", term_cols);
     center_text(" \\____/| .__/ \\__,_|\\___\\___\\____/|_|\\__,_|___/\\__\\___|_|   ", term_cols);
     center_text("       | |                                                  ", term_cols);
@@ -59,6 +59,7 @@ void start_game(void)
     // NOTE add this when game is done
     // maybe get_char() needs refactoring?
 
+    // TODO handle big characters
     /*
     char ch = get_char();
     do
@@ -90,9 +91,6 @@ void run()
     char score_buffer[14];
     char health_buffer[128] = {0};
 
-    // if not added old hearths may remain
-    health_buffer[0] = '\0';
-
     Player player = {
         .x = 10,
         .y = MIN_ROWS - PLAYER_HEIGHT - 1, // move to the bottom of the screen
@@ -105,7 +103,7 @@ void run()
 
     for (int i = 0; i < 5; i++)
     {
-        spawn_enemy((10 * i) + 1, 10, 5, 5, Steve);
+        spawn_enemy((10 * i) + 1, 10, 5, 1, Steve);
     }
 
     input_init();
@@ -128,7 +126,24 @@ void run()
         if (paused == 1)
         {
             clear_screen();
-            printf("Game paused");
+            center_text("Game paused", term_cols);
+            center_text("Press E to contnue", term_cols);
+            center_text("Press Q to quit", term_cols);
+            char ch = get_char();
+            do
+            {
+                ch = get_char();
+                
+                if (ch == 'e')
+                {
+                    paused = 0;
+                }
+                else if (ch == 'q')
+                {
+                    running = 0;
+                }
+
+            } while (ch != 'e');
             continue;
         }
         int key = input_poll();
@@ -158,8 +173,10 @@ void run()
 
         // build player statistics
         snprintf(score_buffer, sizeof(score_buffer), "Score: %d", score);
-        int pos = 0;
 
+        // if not added old hearths may remain
+        health_buffer[0] = '\0';
+        int pos = 0;
         for (int i = 0; i < player.health; i++)
         {
             pos += snprintf(
@@ -179,12 +196,11 @@ void run()
 
         clear_stats_array();
         draw_stats(1, 0, score_buffer);
-        // draw_stats(MIN_COLS - 20, 0, health_buffer);
         render_stats_screen();
 
         // HACK: what im doing is not recomended at all
         // please do not take the following 2 lines of code as insparation
-        printf("\033[%d;%dH", MIN_ROWS + 2, (term_cols / 2) + 5);
+        printf("\033[%d;%dH", MIN_ROWS + 1, (term_cols / 2) + 25);
         printf(RED "%s" RESET, health_buffer);
 
         fflush(stdout);
@@ -199,7 +215,6 @@ void run()
         }
         else
             control_bullet_update--;
-        // control_bullet_update--;
 
         // player
         fire_timer += 1.0 / FPS;
@@ -220,7 +235,7 @@ void run()
 
             if (r_num == 14)
             {
-                spawn_bullet(ENEMY, enemies[i].x + 2, enemies[i].y + 2, 1);
+                spawn_bullet(ENEMY, enemies[i].x + 2, enemies[i].y + 2, enemies[i].damage);
             }
         }
 

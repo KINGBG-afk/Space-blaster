@@ -42,8 +42,9 @@ void update_bullets(Player *player, int *score)
                      (bullet->y >= player->y && bullet->y <= player->y + PLAYER_HEIGHT) && bullet->owner == ENEMY)
             {
                 // hits player
-                player->health--;
+                damage_player(player, bullet->damage);
                 bullet->alive = 0;
+                break;
             }
         }
     }
