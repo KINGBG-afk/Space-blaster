@@ -4,8 +4,24 @@
 
 #include "enemy.h"
 
-const char bullet_model = '|';
+const char normal_bullet_model = '|';
+const char exploding_bullet_model = 'O';
 Bullet bullets[MAX_BULLETS];
+
+char get_bullet_model(BulletType type)
+{
+    switch (type)
+    {
+    case NORMAL:
+        return normal_bullet_model;
+    case EXPLODING:
+        return exploding_bullet_model;
+
+    default:
+        return '-';
+    }
+}
+
 void update_bullets(Player *player, int *score)
 {
     for (int i = 0; i < MAX_BULLETS; i++)
@@ -29,8 +45,8 @@ void update_bullets(Player *player, int *score)
             if (!enemies[j].alive)
                 continue;
             // check if bullet hit something
-            if ((bullet->x >= enemies[j].x && bullet->x <= enemies[j].x + ENEMY_WIDTH) &&
-                (bullet->y >= enemies[j].y && bullet->y <= enemies[j].y + ENEMY_HEIGHT) &&
+            if ((bullet->x >= enemies[j].x && bullet->x <= enemies[j].x + get_enemy_width(enemies[i].enemy_type)) &&
+                (bullet->y >= enemies[j].y && bullet->y <= enemies[j].y + get_enemy_height(enemies[i].enemy_type)) &&
                 bullet->owner == PLAYER)
             {
                 // hits enemy
@@ -51,7 +67,7 @@ void update_bullets(Player *player, int *score)
 }
 
 // NOTE i mean as of now i dont need that index returned but lets keep it like this
-int spawn_bullet(BulletOwner owner, int x, int y, int damage)
+int spawn_bullet(BulletOwner owner, int x, int y, BulletType type)
 {
     for (int i = 0; i < MAX_BULLETS; i++)
     {
@@ -60,8 +76,21 @@ int spawn_bullet(BulletOwner owner, int x, int y, int damage)
             bullets[i].alive = 1;
             bullets[i].x = x;
             bullets[i].y = y;
-            bullets[i].damage = damage;
             bullets[i].owner = owner;
+            bullets[i].type = type;
+
+            switch (type)
+            {
+            case NORMAL:
+                bullets[i].damage = 1;
+                break;
+            case EXPLODING:
+                bullets[i].damage = 2;
+                break;
+
+            default:
+                break;
+            }
 
             return i;
         }

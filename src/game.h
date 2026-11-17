@@ -1,6 +1,7 @@
 #include "player.h"
 
-#ifndef GAME_H // prevents a header being included twice
+// #ifndef - meaning if GAME_H is not defined
+#ifndef GAME_H
 #define GAME_H
 
 #define FPS 20

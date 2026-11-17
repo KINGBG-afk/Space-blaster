@@ -103,7 +103,7 @@ void run()
 
     for (int i = 0; i < 5; i++)
     {
-        spawn_enemy((10 * i) + 1, 10, 5, 1, Steve);
+        spawn_enemy((10 * i) + 1, 10, Robert);
     }
 
     input_init();
@@ -128,12 +128,12 @@ void run()
             clear_screen();
             center_text("Game paused", term_cols);
             center_text("Press E to contnue", term_cols);
-            center_text("Press Q to quit", term_cols);
+            center_text(RED "Press Q to quit" RESET, term_cols);
             char ch = get_char();
             do
             {
                 ch = get_char();
-                
+
                 if (ch == 'e')
                 {
                     paused = 0;
@@ -207,7 +207,6 @@ void run()
 
         // update game elements
         // bullets
-
         if (!control_bullet_update)
         {
             update_bullets(&player, &score);
@@ -220,7 +219,7 @@ void run()
         fire_timer += 1.0 / FPS;
         if (fire_timer >= fire_interval)
         {
-            spawn_bullet(PLAYER, player.x + 2, player.y - 1, 1);
+            spawn_bullet(PLAYER, player.x + 2, player.y - 1, NORMAL);
             fire_timer -= fire_interval;
         }
 
@@ -235,7 +234,7 @@ void run()
 
             if (r_num == 14)
             {
-                spawn_bullet(ENEMY, enemies[i].x + 2, enemies[i].y + 2, enemies[i].damage);
+                spawn_bullet(ENEMY, enemies[i].x + 2, enemies[i].y + 2, enemies[i].bullet_type);
             }
         }
 
@@ -319,9 +318,13 @@ void draw_enemies(void)
         if (!enemies[i].alive)
             continue;
 
-        for (int y = 0; y < ENEMY_HEIGHT; y++)
+        const char **model = get_enemy_model(enemies[i].enemy_type);
+        int height = get_enemy_height(enemies[i].enemy_type);
+        int width = get_enemy_width(enemies[i].enemy_type);
+
+        for (int y = 0; y < height; y++)
         {
-            for (int x = 0; x < ENEMY_WIDTH; x++)
+            for (int x = 0; x < width; x++)
             {
                 int screen_x = enemies[i].x + x;
                 int screen_y = enemies[i].y + y;
@@ -329,7 +332,7 @@ void draw_enemies(void)
                 if (screen_x >= 0 && screen_x < MIN_COLS &&
                     screen_y >= 0 && screen_y < MIN_ROWS)
                 {
-                    game_screen[screen_y][screen_x] = enemy_model[y][x];
+                    game_screen[screen_y][screen_x] = model[y][x];
                 }
             }
         }
@@ -348,7 +351,7 @@ void draw_bullets()
             bullets[i].y < 0 || bullets[i].y >= MIN_ROWS)
             continue;
 
-        game_screen[bullets[i].y][bullets[i].x] = bullet_model;
+        game_screen[bullets[i].y][bullets[i].x] = get_bullet_model(bullets[i].type);
     }
 }
 

@@ -1,12 +1,62 @@
+#include <stdio.h>
 #include "enemy.h"
 
 Enemy enemies[MAX_ENEMIES] = {0};
 
-const char *enemy_model[] = {
+const char *steve_model[] = {
     "dOOb",
     "^/\\^"};
 
-int spawn_enemy(int x, int y, int health, int damage, EnemyType type)
+const char *robert_model[] = {
+    "(@@)",
+    "/\"\"\\"};
+
+const char **get_enemy_model(EnemyType type)
+{
+    switch (type)
+    {
+    case Steve:
+        return steve_model;
+    case Robert:
+        return robert_model;
+
+    // good luck not getting the default case
+    default:
+        return NULL;
+    }
+}
+int get_enemy_width(EnemyType type)
+{
+    switch (type)
+    {
+    case Steve:
+        return 4;
+    case Robert:
+        return 4;
+    case Gorge:
+        return 12;
+
+    default:
+        return -1;
+    };
+}
+
+int get_enemy_height(EnemyType type)
+{
+    switch (type)
+    {
+    case Steve:
+        return 2;
+    case Robert:
+        return 2;
+    case Gorge:
+        return 12;
+
+    default:
+        return -1;
+    };
+}
+int spawn_enemy(int x, int y, EnemyType type)
 {
     for (int i = 0; i < MAX_ENEMIES; i++)
     {
@@ -14,10 +64,24 @@ int spawn_enemy(int x, int y, int health, int damage, EnemyType type)
         {
             enemies[i].x = x;
             enemies[i].y = y;
-            enemies[i].health = health;
-            enemies[i].damage = damage;
             enemies[i].alive = 1;
-            enemies[i].type = type;
+            enemies[i].enemy_type = type;
+
+            switch (type)
+            {
+            case Steve:
+                enemies[i].health = 5;
+                enemies[i].bullet_type = NORMAL;
+                break;
+
+            case Robert:
+                enemies[i].health = 7;
+                enemies[i].bullet_type = EXPLODING;
+                break;
+
+            default:
+                break;
+            }
 
             return i;
         }

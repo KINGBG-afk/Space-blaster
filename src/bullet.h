@@ -13,6 +13,12 @@ typedef enum
     ENEMY
 } BulletOwner;
 
+typedef enum
+{
+    NORMAL,
+    EXPLODING
+} BulletType;
+
 typedef struct
 {
     int x;
@@ -20,12 +26,15 @@ typedef struct
     int damage;
     int alive; // 0 for not alive and 1 for alive
     BulletOwner owner;
+    BulletType type;
 } Bullet;
 
 extern Bullet bullets[MAX_BULLETS];
-extern const char bullet_model;
+extern const char normal_bullet_model;
+extern const char exploding_bullet_model;
 
+char get_bullet_model(BulletType type);
 void update_bullets(Player *player, int *score);
-int spawn_bullet(BulletOwner owner, int x, int y, int damage);
+int spawn_bullet(BulletOwner owner, int x, int y, BulletType type);
 
 #endif
