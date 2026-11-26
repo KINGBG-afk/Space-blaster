@@ -20,6 +20,9 @@ typedef struct
     int alive;
     BulletType bullet_type;
     EnemyType enemy_type;
+
+    double shoot_cooldown;
+    double last_shot;
 } Enemy;
 
 extern const char *steve_model[];

@@ -4,7 +4,7 @@
 #define BULLET_H
 
 // max amount of fired bullets on the screen
-#define MAX_BULLETS 150
+#define MAX_BULLETS 100
 
 // this enum is added just for readability
 typedef enum

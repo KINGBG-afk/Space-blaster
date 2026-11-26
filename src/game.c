@@ -15,6 +15,8 @@
 // the program gives a segmentation fault for some reason
 int paused = 0;
 
+int upgrade_menu = 0;
+
 int running = 0;
 int score = 0;
 
@@ -25,36 +27,7 @@ char stats_screen[STATS_ROWS + 1][MIN_COLS + 1];
 
 void start_game(void)
 {
-    // NOTE this is only needed for the starting screen of the game
-    update_terminal_size();
-
-    printf(BOLD);
-    center_text("  _____                     ______ _           _            ", term_cols);
-    center_text(" /  ___|                    | ___ \\ |         | |           ", term_cols);
-    center_text(" \\ `--. _ __   __ _  ___ ___| |_/ / | __ _ ___| |_ ___ _ __ ", term_cols);
-    center_text("  `--. \\ '_ \\ / _` |/ __/ _ \\ ___ \\ |/ _` / __| __/ _ \\ '__|", term_cols);
-    center_text(" /\\__/ / |_) | (_| | (_|  __/ |_/ / | (_| \\__ \\ ||  __/ |   ", term_cols);
-    center_text(" \\____/| .__/ \\__,_|\\___\\___\\____/|_|\\__,_|___/\\__\\___|_|   ", term_cols);
-    center_text("       | |                                                  ", term_cols);
-    center_text("       |_|                                                  ", term_cols);
-    printf(RESET);
-
-    printf("\x1b[1;32mq");
-    center_text("_____________|CONTROLS|_____________", term_cols);
-    center_text("|       Press A to move left        |", term_cols);
-    center_text("|      Press D to move right        |", term_cols);
-    center_text("|         Press SPACE to shoot      |", term_cols);
-    center_text("|     Press U for upgrade menu      |", term_cols);
-    center_text("|         Press P to pause          |", term_cols);
-    center_text(" |___________________________________|\n", term_cols);
-    center_text("Press E to play", term_cols);
-    center_text("Press Q to exit", term_cols);
-
-    printf("\n" RED);
-    center_text("WARNING!", term_cols);
-    center_text("DO NOT USE Ctrl+C to exit the program!", term_cols);
-    center_text("it may lead to unexpected behavior", term_cols);
-    printf(RESET);
+    draw_main_screen();
 
     // NOTE add this when game is done
     // maybe get_char() needs refactoring?
@@ -88,8 +61,9 @@ void run()
     double fire_timer = fire_interval;
 
     // used to write player statistics
-    char score_buffer[14];
+    char score_buffer[14] = {0};
     char health_buffer[128] = {0};
+    char coins_buffer[10] = {0};
 
     Player player = {
         .x = 10,
@@ -101,9 +75,9 @@ void run()
     // bullets update 30 times a second so we need to limit it
     int control_bullet_update = 0;
 
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < 7; i++)
     {
-        spawn_enemy((10 * i) + 1, 10, Robert);
+        spawn_enemy((6 * i) + 1, 10, Robert);
     }
 
     input_init();
@@ -126,9 +100,12 @@ void run()
         if (paused == 1)
         {
             clear_screen();
-            center_text("Game paused", term_cols);
+            draw_pause_screen();
             center_text("Press E to contnue", term_cols);
-            center_text(RED "Press Q to quit" RESET, term_cols);
+            printf(RED);
+            center_text("Press Q to quit", term_cols);
+            printf(RESET);
+            
             char ch = get_char();
             do
             {
@@ -159,11 +136,17 @@ void run()
             case 'd':
                 move_player_right(&player);
                 break;
+
+            // game cannot be paused and accessing the upgrade menu at the same time
             case 'p':
+                if (upgrade_menu)
+                    continue;
                 paused = paused ? 0 : 1;
                 break;
             case 'u':
-                upgrade_fire_rate(&fire_interval);
+                if (paused)
+                    continue;
+                upgrade_menu = upgrade_menu ? 0 : 1;
                 break;
             case 'q':
                 running = 0;
@@ -173,9 +156,11 @@ void run()
 
         // build player statistics
         snprintf(score_buffer, sizeof(score_buffer), "Score: %d", score);
+        snprintf(coins_buffer, sizeof(coins_buffer), "Coins: %d", coins);
 
         // if not added old hearths may remain
         health_buffer[0] = '\0';
+        
         int pos = 0;
         for (int i = 0; i < player.health; i++)
         {
@@ -196,6 +181,7 @@ void run()
 
         clear_stats_array();
         draw_stats(1, 0, score_buffer);
+        draw_stats(2, 0, coins_buffer);
         render_stats_screen();
 
         // HACK: what im doing is not recomended at all
@@ -229,15 +215,18 @@ void run()
             if (!enemies[i].alive)
                 continue;
 
-            // these numbers are randomly chosen
-            int r_num = rand() % 80;
+            double now = get_time();
 
-            if (r_num == 14)
+            if (now - enemies[i].last_shot >= enemies[i].shoot_cooldown)
             {
-                spawn_bullet(ENEMY, enemies[i].x + 2, enemies[i].y + 2, enemies[i].bullet_type);
+                spawn_bullet(
+                    ENEMY,
+                    enemies[i].x + 2,
+                    enemies[i].y + 2,
+                    enemies[i].bullet_type);
+                enemies[i].last_shot = now;
             }
         }
-
         limit_fps(FPS);
     }
     exit_game();
@@ -372,6 +361,49 @@ void render_stats_screen(void)
     {
         center_text(stats_screen[y], term_cols);
     }
+}
+
+void draw_main_screen(void)
+{
+    // NOTE this is only needed for the starting screen of the game
+    update_terminal_size();
+
+    printf(BOLD);
+    center_text("  _____                     ______ _           _            ", term_cols);
+    center_text(" /  ___|                    | ___ \\ |         | |           ", term_cols);
+    center_text(" \\ `--. _ __   __ _  ___ ___| |_/ / | __ _ ___| |_ ___ _ __ ", term_cols);
+    center_text("  `--. \\ '_ \\ / _` |/ __/ _ \\ ___ \\ |/ _` / __| __/ _ \\ '__|", term_cols);
+    center_text(" /\\__/ / |_) | (_| | (_|  __/ |_/ / | (_| \\__ \\ ||  __/ |   ", term_cols);
+    center_text(" \\____/| .__/ \\__,_|\\___\\___\\____/|_|\\__,_|___/\\__\\___|_|   ", term_cols);
+    center_text("       | |                                                  ", term_cols);
+    center_text("       |_|                                                  ", term_cols);
+    printf(RESET);
+
+    printf("\x1b[1;32mq");
+    center_text("_____________|CONTROLS|_____________", term_cols);
+    center_text("|       Press A to move left        |", term_cols);
+    center_text("|      Press D to move right        |", term_cols);
+    center_text("|         Press SPACE to shoot      |", term_cols);
+    center_text("|     Press U for upgrade menu      |", term_cols);
+    center_text("|         Press P to pause          |", term_cols);
+    center_text(" |___________________________________|\n", term_cols);
+    center_text("Press E to play", term_cols);
+    center_text("Press Q to exit", term_cols);
+
+    printf("\n" RED);
+    center_text("WARNING!", term_cols);
+    center_text("DO NOT USE Ctrl+C to exit the program!", term_cols);
+    center_text("it may lead to unexpected behavior", term_cols);
+    printf(RESET);
+}
+
+void draw_pause_screen(void)
+{
+    center_text(" ____                           _", term_cols);
+    center_text("|  _ \\ _   _  __ _ ___  ___  __| |", term_cols);
+    center_text("| |_) | | | |/ _` / __|/ _ \\/ _` |", term_cols);
+    center_text("|  __/| |_| | (_| \\__ \\  __/ (_| |", term_cols);
+    center_text("|_|    \\__,_|\\__,_|___/\\___|\\__,_|", term_cols);
 }
 
 void exit_game(void)

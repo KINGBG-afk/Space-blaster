@@ -33,8 +33,8 @@ void update_bullets(Player *player, int *score)
 
         bullet->y += bullet->owner == PLAYER ? -1 : 1;
 
-        // check if outside the screen
-        if (bullet->y < 0 || bullet->y > MIN_ROWS)
+        // check if outside the visible screen
+        if (bullet->y < 1 || bullet->y > MIN_ROWS - 2)
         {
             bullet->alive = 0;
             continue;
@@ -44,6 +44,7 @@ void update_bullets(Player *player, int *score)
         {
             if (!enemies[j].alive)
                 continue;
+
             // check if bullet hit something
             if ((bullet->x >= enemies[j].x && bullet->x <= enemies[j].x + get_enemy_width(enemies[i].enemy_type)) &&
                 (bullet->y >= enemies[j].y && bullet->y <= enemies[j].y + get_enemy_height(enemies[i].enemy_type)) &&
@@ -66,7 +67,7 @@ void update_bullets(Player *player, int *score)
     }
 }
 
-// NOTE i mean as of now i dont need that index returned but lets keep it like this
+// NOTE: i mean as of now i dont need that index returned but lets keep it like this
 int spawn_bullet(BulletOwner owner, int x, int y, BulletType type)
 {
     for (int i = 0; i < MAX_BULLETS; i++)

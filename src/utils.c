@@ -34,6 +34,8 @@ char get_char()
     tcsetattr(STDIN_FILENO, TCSANOW, &newt);
 
     ch = getchar();
+
+    // revert to the old settings
     tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
 
     return ch;

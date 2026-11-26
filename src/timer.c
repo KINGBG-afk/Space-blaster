@@ -42,6 +42,23 @@ void limit_fps(int fps)
     }
 }
 
+double get_time(void)
+{
+    static LARGE_INTEGER frequency;
+    static int initialized = 0;
+
+    if (!initialized)
+    {
+        QueryPerformanceFrequency(&frequency);
+        initialized = 1;
+    }
+
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+
+    return (double)now.QuadPart / frequency.QuadPart;
+}
+
 #else
 #include <time.h>
 
@@ -68,6 +85,12 @@ void limit_fps(int fps)
         nanosleep(&sleep_time, NULL);
     }
     previous = now;
+}
+
+double get_time(void) {
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return now.tv_sec + now.tv_nsec / 1e9;
 }
 
 #endif
