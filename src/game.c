@@ -15,7 +15,7 @@
 // the program gives a segmentation fault for some reason
 int paused = 0;
 
-int upgrade_menu = 0;
+int upgrade = 0;
 
 int running = 0;
 int score = 0;
@@ -30,12 +30,11 @@ void start_game(void)
     draw_main_screen();
 
     // NOTE add this when game is done
-    // maybe get_char() needs refactoring?
 
     // TODO handle big characters
-    /*
-    char ch = get_char();
-    do
+
+    char ch = 'a';
+    while (ch != 'e')
     {
         ch = get_char();
         if (ch == 'q')
@@ -43,9 +42,7 @@ void start_game(void)
             exit_game();
             return;
         }
-
-    } while (ch != 'e');
-    */
+    }
 
     run();
 }
@@ -101,26 +98,53 @@ void run()
         {
             clear_screen();
             draw_pause_screen();
-            center_text("Press E to contnue", term_cols);
-            printf(RED);
-            center_text("Press Q to quit", term_cols);
-            printf(RESET);
-            
-            char ch = get_char();
-            do
+
+            while (paused && running)
             {
-                ch = get_char();
+                char ch = get_char();
 
                 if (ch == 'e')
                 {
                     paused = 0;
                 }
+
+                else if (ch == 'u')
+                {
+                    paused = 0;
+                    upgrade = 1;
+                }
                 else if (ch == 'q')
                 {
                     running = 0;
                 }
+            }
 
-            } while (ch != 'e');
+            continue;
+        }
+
+        if (upgrade == 1)
+        {
+            draw_upgrade_screen();
+            while (upgrade && running)
+            {
+                char ch = get_char();
+
+                if (ch == 'e')
+                {
+                    upgrade = 0;
+                }
+
+                else if (ch == 'p')
+                {
+                    upgrade = 0;
+                    paused = 1;
+                }
+                else if (ch == 'q')
+                {
+                    running = 0;
+                }
+            }
+
             continue;
         }
         int key = input_poll();
@@ -139,14 +163,14 @@ void run()
 
             // game cannot be paused and accessing the upgrade menu at the same time
             case 'p':
-                if (upgrade_menu)
+                if (upgrade)
                     continue;
                 paused = paused ? 0 : 1;
                 break;
             case 'u':
                 if (paused)
                     continue;
-                upgrade_menu = upgrade_menu ? 0 : 1;
+                upgrade = upgrade ? 0 : 1;
                 break;
             case 'q':
                 running = 0;
@@ -160,7 +184,7 @@ void run()
 
         // if not added old hearths may remain
         health_buffer[0] = '\0';
-        
+
         int pos = 0;
         for (int i = 0; i < player.health; i++)
         {
@@ -363,6 +387,7 @@ void render_stats_screen(void)
     }
 }
 
+// these are the bottom to not obstruct my view
 void draw_main_screen(void)
 {
     // NOTE this is only needed for the starting screen of the game
@@ -379,7 +404,7 @@ void draw_main_screen(void)
     center_text("       |_|                                                  ", term_cols);
     printf(RESET);
 
-    printf("\x1b[1;32mq");
+    printf(YELLOW "\n");
     center_text("_____________|CONTROLS|_____________", term_cols);
     center_text("|       Press A to move left        |", term_cols);
     center_text("|      Press D to move right        |", term_cols);
@@ -397,18 +422,45 @@ void draw_main_screen(void)
     printf(RESET);
 }
 
+void draw_upgrade_screen()
+{
+    center_text(" _   _                           _          ", term_cols);
+    center_text("| | | |_ __   __ _ _ __ __ _  __| | ___  ___", term_cols);
+    center_text("| | | | '_ \\ / _` | '__/ _` |/ _` |/ _ \\/ __|", term_cols);
+    center_text("| |_| | |_) | (_| | | | (_| | (_| |  __/\\__ \\", term_cols);
+    center_text(" \\___/| .__/ \\__, |_|  \\__,_|\\__,_|\\___||___/", term_cols);
+    center_text("      |_|    |___/                          ", term_cols);
+    
+    printf("\n");
+    center_text("Press E to contnue", term_cols);
+    center_text("Press P to pause", term_cols);
+    printf(RED);
+    center_text("Press Q to quit", term_cols);
+    printf(RESET);
+}
+
 void draw_pause_screen(void)
 {
-    center_text(" ____                           _", term_cols);
-    center_text("|  _ \\ _   _  __ _ ___  ___  __| |", term_cols);
-    center_text("| |_) | | | |/ _` / __|/ _ \\/ _` |", term_cols);
-    center_text("|  __/| |_| | (_| \\__ \\  __/ (_| |", term_cols);
-    center_text("|_|    \\__,_|\\__,_|___/\\___|\\__,_|", term_cols);
+
+    center_text("____                          _", term_cols);
+    center_text("|  _ \\ __ _ _   _ ___  ___  __| |", term_cols);
+    center_text("| |_) / _` | | | / __|/ _ \\/ _` |", term_cols);
+    center_text("|  __/ (_| | |_| \\__ \\  __/ (_| |", term_cols);
+    center_text("|_|   \\__,_|\\__,_|___/\\___|\\__,_|", term_cols);
+
+    printf("\n");
+    center_text("Press E to contnue", term_cols);
+    center_text("Press U to upgrade", term_cols);
+    printf(RED);
+    center_text("Press Q to quit", term_cols);
+    printf(RESET);
 }
 
 void exit_game(void)
 {
+    // add this in final build
     // clear_screen();
+
     printf("Exiting game...\n");
     printf("Thanks for playing my game!\n");
 

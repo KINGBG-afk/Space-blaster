@@ -10,6 +10,8 @@ void start_game(void);
 void draw_main_screen();
 void run();
 void run(void);
+void draw_upgrade_screen();
+void pause_menu();
 void clear_screen_array(void);
 void clear_stats_array(void);
 void draw_stats(int x, int y, char *s);

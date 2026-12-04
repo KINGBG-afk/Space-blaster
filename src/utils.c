@@ -30,12 +30,16 @@ char get_char()
     // dissable line buffering and local echo
     newt.c_lflag &= ~(ICANON | ECHO);
 
+    // read one character at a time
+    newt.c_cc[VMIN] = 1;
+    newt.c_cc[VTIME] = 0;
+
     // apply new settings
     tcsetattr(STDIN_FILENO, TCSANOW, &newt);
 
-    ch = getchar();
-
-    // revert to the old settings
+    read(STDIN_FILENO, &ch, 1);
+    
+    // revert to the old settingsu
     tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
 
     return ch;
