@@ -18,11 +18,8 @@ void draw_stats(int x, int y, char *s);
 void draw_player(Player *player);
 void draw_enemies(void);
 void draw_bullets(void);
-void draw_pause_screen(void);
-void draw_upgrade_screen(void);
-void draw_main_screen(void);
-void render_game_screen(void);
-void render_stats_screen(void);
+void draw_game_screen(void);
+void draw_stats_screen(void);
 void exit_game(void);
 
 #endif

@@ -1,0 +1,94 @@
+#include "utils.h"
+#include "colors.h"
+
+// game.c was getting big so i moved the drawing logic here
+#ifndef RENDER_H
+#define RENDER_H
+#define CARD_WIDTH 12
+void draw_main_screen(void)
+{
+    // NOTE this is only needed for the starting screen of the game
+    // it is not my responsability to fix it always after you resize the window
+    update_terminal_size();
+
+    printf(BOLD);
+    center_text("  _____                     ______ _           _            ", term_cols);
+    center_text(" /  ___|                    | ___ \\ |         | |           ", term_cols);
+    center_text(" \\ `--. _ __   __ _  ___ ___| |_/ / | __ _ ___| |_ ___ _ __ ", term_cols);
+    center_text("  `--. \\ '_ \\ / _` |/ __/ _ \\ ___ \\ |/ _` / __| __/ _ \\ '__|", term_cols);
+    center_text(" /\\__/ / |_) | (_| | (_|  __/ |_/ / | (_| \\__ \\ ||  __/ |   ", term_cols);
+    center_text(" \\____/| .__/ \\__,_|\\___\\___\\____/|_|\\__,_|___/\\__\\___|_|   ", term_cols);
+    center_text("       | |                                                  ", term_cols);
+    center_text("       |_|                                                  ", term_cols);
+    printf(RESET);
+
+    printf(YELLOW "\n");
+    center_text("_____________|CONTROLS|_____________", term_cols);
+    center_text("|       Press A to move left        |", term_cols);
+    center_text("|      Press D to move right        |", term_cols);
+    center_text("|         Press SPACE to shoot      |", term_cols);
+    center_text("|     Press U for upgrade menu      |", term_cols);
+    center_text("|         Press P to pause          |", term_cols);
+    center_text(" |___________________________________|\n", term_cols);
+    center_text("Press E to play", term_cols);
+    center_text("Press Q to exit", term_cols);
+
+    printf("\n" RED);
+    center_text("WARNING!", term_cols);
+    center_text("DO NOT USE Ctrl+C to exit the program!", term_cols);
+    center_text("it may lead to unexpected behavior", term_cols);
+    printf(RESET);
+}
+
+void draw_pause_screen(void)
+{
+    center_text("____                          _", term_cols);
+    center_text("|  _ \\ __ _ _   _ ___  ___  __| |", term_cols);
+    center_text("| |_) / _` | | | / __|/ _ \\/ _` |", term_cols);
+    center_text("|  __/ (_| | |_| \\__ \\  __/ (_| |", term_cols);
+    center_text("|_|   \\__,_|\\__,_|___/\\___|\\__,_|", term_cols);
+
+    printf("\n");
+    center_text("Press E to contnue", term_cols);
+    center_text("Press U to upgrade", term_cols);
+    printf(RED);
+    center_text("Press Q to quit", term_cols);
+    printf(RESET);
+}
+
+void draw_upgrade_screen(void)
+{
+    center_text(" _   _                           _          ", term_cols);
+    center_text("| | | |_ __   __ _ _ __ __ _  __| | ___  ___", term_cols);
+    center_text("| | | | '_ \\ / _` | '__/ _` |/ _` |/ _ \\/ __|", term_cols);
+    center_text("| |_| | |_) | (_| | | | (_| | (_| |  __/\\__ \\", term_cols);
+    center_text(" \\___/| .__/ \\__, |_|  \\__,_|\\__,_|\\___||___/", term_cols);
+    center_text("      |_|    |___/                          ", term_cols);
+
+    printf("\n");
+    center_text("Press E to contnue", term_cols);
+    center_text("Press P to pause", term_cols);
+    printf(RED);
+    center_text("Press Q to quit", term_cols);
+    printf(RESET);
+}
+
+void draw_upgrade_card(const char *name, int cost)
+{
+
+    printf("|------------|");
+
+    printf("\n|");
+    center_text_width(name, CARD_WIDTH);
+    printf("|");
+
+    char cost_buffer[32];
+    snprintf(cost_buffer, sizeof(cost_buffer), "%d coisn", cost);
+
+    printf("\n|");
+    center_text_width(cost_buffer, CARD_WIDTH);
+    printf("|");
+    printf("\n|------------|");
+}
+
+#endif

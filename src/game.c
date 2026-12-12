@@ -10,6 +10,7 @@
 #include "enemy.h"
 #include "upgrades.h"
 #include "colors.h"
+#include "render.h"
 
 // apperently if its called 'pause'
 // the program gives a segmentation fault for some reason
@@ -124,6 +125,7 @@ void run()
 
         if (upgrade == 1)
         {
+            clear_screen();
             draw_upgrade_screen();
             while (upgrade && running)
             {
@@ -201,12 +203,12 @@ void run()
         draw_player(&player);
         draw_enemies();
         draw_bullets();
-        render_game_screen();
+        draw_game_screen();
 
         clear_stats_array();
         draw_stats(1, 0, score_buffer);
         draw_stats(2, 0, coins_buffer);
-        render_stats_screen();
+        draw_stats_screen();
 
         // HACK: what im doing is not recomended at all
         // please do not take the following 2 lines of code as insparation
@@ -295,6 +297,7 @@ void clear_stats_array(void)
     }
 }
 
+// maybe these will be moved to render.h too
 void draw_stats(int x, int y, char *s)
 {
     if (y < 0 || y >= STATS_ROWS)
@@ -307,7 +310,6 @@ void draw_stats(int x, int y, char *s)
     }
 }
 
-// insert the player model into the array
 void draw_player(Player *player)
 {
     for (int y = 0; y < PLAYER_HEIGHT; y++)
@@ -368,7 +370,7 @@ void draw_bullets()
     }
 }
 
-void render_game_screen(void)
+void draw_game_screen(void)
 {
     // moves cursor to the top of the console ready to print the game state
     printf("\033[H");
@@ -379,81 +381,12 @@ void render_game_screen(void)
     }
 }
 
-void render_stats_screen(void)
+void draw_stats_screen(void)
 {
     for (int y = 0; y < STATS_ROWS; y++)
     {
         center_text(stats_screen[y], term_cols);
     }
-}
-
-// these are the bottom to not obstruct my view
-void draw_main_screen(void)
-{
-    // NOTE this is only needed for the starting screen of the game
-    update_terminal_size();
-
-    printf(BOLD);
-    center_text("  _____                     ______ _           _            ", term_cols);
-    center_text(" /  ___|                    | ___ \\ |         | |           ", term_cols);
-    center_text(" \\ `--. _ __   __ _  ___ ___| |_/ / | __ _ ___| |_ ___ _ __ ", term_cols);
-    center_text("  `--. \\ '_ \\ / _` |/ __/ _ \\ ___ \\ |/ _` / __| __/ _ \\ '__|", term_cols);
-    center_text(" /\\__/ / |_) | (_| | (_|  __/ |_/ / | (_| \\__ \\ ||  __/ |   ", term_cols);
-    center_text(" \\____/| .__/ \\__,_|\\___\\___\\____/|_|\\__,_|___/\\__\\___|_|   ", term_cols);
-    center_text("       | |                                                  ", term_cols);
-    center_text("       |_|                                                  ", term_cols);
-    printf(RESET);
-
-    printf(YELLOW "\n");
-    center_text("_____________|CONTROLS|_____________", term_cols);
-    center_text("|       Press A to move left        |", term_cols);
-    center_text("|      Press D to move right        |", term_cols);
-    center_text("|         Press SPACE to shoot      |", term_cols);
-    center_text("|     Press U for upgrade menu      |", term_cols);
-    center_text("|         Press P to pause          |", term_cols);
-    center_text(" |___________________________________|\n", term_cols);
-    center_text("Press E to play", term_cols);
-    center_text("Press Q to exit", term_cols);
-
-    printf("\n" RED);
-    center_text("WARNING!", term_cols);
-    center_text("DO NOT USE Ctrl+C to exit the program!", term_cols);
-    center_text("it may lead to unexpected behavior", term_cols);
-    printf(RESET);
-}
-
-void draw_upgrade_screen()
-{
-    center_text(" _   _                           _          ", term_cols);
-    center_text("| | | |_ __   __ _ _ __ __ _  __| | ___  ___", term_cols);
-    center_text("| | | | '_ \\ / _` | '__/ _` |/ _` |/ _ \\/ __|", term_cols);
-    center_text("| |_| | |_) | (_| | | | (_| | (_| |  __/\\__ \\", term_cols);
-    center_text(" \\___/| .__/ \\__, |_|  \\__,_|\\__,_|\\___||___/", term_cols);
-    center_text("      |_|    |___/                          ", term_cols);
-    
-    printf("\n");
-    center_text("Press E to contnue", term_cols);
-    center_text("Press P to pause", term_cols);
-    printf(RED);
-    center_text("Press Q to quit", term_cols);
-    printf(RESET);
-}
-
-void draw_pause_screen(void)
-{
-
-    center_text("____                          _", term_cols);
-    center_text("|  _ \\ __ _ _   _ ___  ___  __| |", term_cols);
-    center_text("| |_) / _` | | | / __|/ _ \\/ _` |", term_cols);
-    center_text("|  __/ (_| | |_| \\__ \\  __/ (_| |", term_cols);
-    center_text("|_|   \\__,_|\\__,_|___/\\___|\\__,_|", term_cols);
-
-    printf("\n");
-    center_text("Press E to contnue", term_cols);
-    center_text("Press U to upgrade", term_cols);
-    printf(RED);
-    center_text("Press Q to quit", term_cols);
-    printf(RESET);
 }
 
 void exit_game(void)

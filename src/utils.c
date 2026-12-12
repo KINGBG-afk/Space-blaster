@@ -38,7 +38,7 @@ char get_char()
     tcsetattr(STDIN_FILENO, TCSANOW, &newt);
 
     read(STDIN_FILENO, &ch, 1);
-    
+
     // revert to the old settingsu
     tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
 
@@ -58,6 +58,22 @@ void clear_screen()
 void center_text(const char *s, int n)
 {
     printf("%*s\n", (n + (int)strlen(s)) / 2, s);
+}
+
+void center_text_width(const char *s, int n)
+{
+    int len = strlen(s);
+
+    if (len >= n)
+    {
+        printf("%.*s", n, s);
+        return;
+    }
+
+    int padding = (n - len) / 2;
+
+    printf("%*s%s", padding, "", s);
+    printf("%*s", n - padding - len, "");
 }
 
 int terminal_size_ok()

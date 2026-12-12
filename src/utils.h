@@ -12,7 +12,13 @@ extern unsigned short term_cols;
 extern unsigned short term_rows;
 
 void clear_screen(void);
+
+// calculates only 1 side
 void center_text(const char *s, int n);
+
+// calculates for both sides
+void center_text_width(const char *s, int n);
+
 int terminal_size_ok(void); // returns 0 on success otherwise its 1
 int update_terminal_size(void);
 char get_char(void);
