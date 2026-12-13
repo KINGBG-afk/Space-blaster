@@ -1,39 +1,42 @@
 #include "upgrades.h"
+#include <stdlib.h>
 
 int coins = 0;
 
 Upgrade upgrades[UPGRADE_COUNT] = {
-    // ID             tyoe      level   factor   value      cost
-    {SHEILD,          TIMED,       1,    1.3,     100,       5},
-    {FIRE_RATE,       PERNAMENT,   1,    0.8,     1.40,      5},
-    {HEAL,            PERNAMENT,   1,    1,       1,         5},
-    {DOUBLE_DAMAGE,   TIMED,       1,    2,       1,         5}
+    // ID             tyoe      level   factor   value  min_value   cost
+    {SHEILD,          TIMED,       1,    1.3,     100,   3,          5},
+    {FIRE_RATE,       PERNAMENT,   1,    0.8,     1.40,  0.25,       5},
+    {HEAL,            PERNAMENT,   1,    1,       1,     1,          5},
+    {DOUBLE_DAMAGE,   TIMED,       1,    2,       1,     2,          5}
 };
 
 
 int fire_rate_level = 1;
 
-void upgrade_fire_rate(double *fire_interval)
+Upgrade *get_upgrade(UpgradeID id)
 {
-    if (*fire_interval > FIRE_INTERVAL_MIN)
+    if (id < 0 || id >= UPGRADE_COUNT)
     {
-        *fire_interval *= FIRE_UPGRADE_FACTOR;
-
-        if (*fire_interval < FIRE_INTERVAL_MIN)
-        {
-            *fire_interval = FIRE_INTERVAL_MIN;
-        }
+        return NULL;
     }
+
+    return &upgrades[id];
 }
 
-int buy_fire_rate(double *fire_interval, int *_coins)
-{
-    if (*_coins >= 5 * fire_rate_level)
-    {
-        *_coins -= 5 * fire_rate_level;
-        upgrade_fire_rate(fire_interval);
-        return 1;
-    }
+int get_upgrade_price(UpgradeID id) {
+    return upgrades[id].init_cost * upgrades[id].level; 
+}
 
-    return 1;
+void upgrade_fire_rate()
+{
+    if (upgrades[FIRE_RATE].value > upgrades[FIRE_RATE].min_value)
+    {
+        upgrades[FIRE_RATE].value *= upgrades[FIRE_RATE].upgrade_factor;
+
+        if (upgrades[FIRE_RATE].value < upgrades[FIRE_RATE].min_value)
+        {
+            upgrades[FIRE_RATE].value = upgrades[FIRE_RATE].min_value;
+        }
+    }
 }

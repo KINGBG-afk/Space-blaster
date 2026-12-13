@@ -62,7 +62,7 @@ void center_text(const char *s, int n)
 
 void center_text_width(const char *s, int n)
 {
-    int len = strlen(s);
+    int len = (int)strlen(s);
 
     if (len >= n)
     {
@@ -72,8 +72,10 @@ void center_text_width(const char *s, int n)
 
     int padding = (n - len) / 2;
 
-    printf("%*s%s", padding, "", s);
-    printf("%*s", n - padding - len, "");
+    printf("%*s%s%*s",
+           padding, "",
+           s,
+           n - padding - len, "");
 }
 
 int terminal_size_ok()

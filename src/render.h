@@ -5,6 +5,10 @@
 #ifndef RENDER_H
 #define RENDER_H
 #define CARD_WIDTH 12
+#define CARD_HEIGHT 14
+#define CARD_COUNT 4
+#define CARD_INNER_WIDTH (CARD_WIDTH - 2)
+#define CARD_GAP 2
 void draw_main_screen(void)
 {
     // NOTE this is only needed for the starting screen of the game
@@ -58,7 +62,7 @@ void draw_pause_screen(void)
 
 void draw_upgrade_screen(void)
 {
-    center_text(" _   _                           _          ", term_cols);
+    center_text("_   _                           _          ", term_cols);
     center_text("| | | |_ __   __ _ _ __ __ _  __| | ___  ___", term_cols);
     center_text("| | | | '_ \\ / _` | '__/ _` |/ _` |/ _ \\/ __|", term_cols);
     center_text("| |_| | |_) | (_| | | | (_| | (_| |  __/\\__ \\", term_cols);
@@ -73,22 +77,46 @@ void draw_upgrade_screen(void)
     printf(RESET);
 }
 
-void draw_upgrade_card(const char *name, int cost)
+void print_card_border(void)
 {
-
-    printf("|------------|");
-
-    printf("\n|");
-    center_text_width(name, CARD_WIDTH);
     printf("|");
+    for (int i = 0; i < CARD_INNER_WIDTH; i++)
+        printf("-");
 
-    char cost_buffer[32];
-    snprintf(cost_buffer, sizeof(cost_buffer), "%d coisn", cost);
-
-    printf("\n|");
-    center_text_width(cost_buffer, CARD_WIDTH);
     printf("|");
-    printf("\n|------------|");
+}
+
+void print_card_line(const char *text)
+{
+    printf("|");
+    center_text_width(text, CARD_INNER_WIDTH);
+    printf("|");
+}
+
+void print_shop_row(const char *texts[], int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        print_card_line(texts[i]);
+
+        if (i < count - 1)
+            printf("%*s", CARD_GAP, "");
+    }
+
+    printf("\n");
+}
+
+void print_shop_borders(int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        print_card_border();
+
+        if (i < count - 1)
+            printf("%*s", CARD_GAP, "");
+    }
+
+    printf("\n");
 }
 
 #endif

@@ -1,10 +1,6 @@
 #ifndef UPGRADES_H
 #define UPGRADES_H
 
-#define FIRE_INTERVAL 1.40
-#define FIRE_INTERVAL_MIN 0.25
-#define FIRE_UPGRADE_FACTOR 0.8
-
 extern int coins;
 
 typedef enum
@@ -32,11 +28,14 @@ typedef struct
     int level;
     float upgrade_factor;
     float value;
+    float min_value;
     int init_cost;
 } Upgrade;
 
 extern Upgrade upgrades[UPGRADE_COUNT];
 
 
-void upgrade_fire_rate(double *fire_interval);
+void upgrade_fire_rate();
+Upgrade *get_upgrade(UpgradeID id);
+int get_upgrade_price(UpgradeID id);
 #endif

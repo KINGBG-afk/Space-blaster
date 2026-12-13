@@ -28,6 +28,7 @@ char stats_screen[STATS_ROWS + 1][MIN_COLS + 1];
 
 void start_game(void)
 {
+    /*
     draw_main_screen();
 
     // NOTE add this when game is done
@@ -44,6 +45,7 @@ void start_game(void)
             return;
         }
     }
+    */
 
     run();
 }
@@ -55,8 +57,7 @@ void run()
     // needed for random behaiviorq
     srand(time(NULL));
 
-    double fire_interval = FIRE_INTERVAL;
-    double fire_timer = fire_interval;
+    double fire_timer = upgrades[FIRE_RATE].value;
 
     // used to write player statistics
     char score_buffer[14] = {0};
@@ -127,6 +128,63 @@ void run()
         {
             clear_screen();
             draw_upgrade_screen();
+
+            void draw_upgrade_shop(void);
+
+            const int count = UPGRADE_COUNT;
+
+            const char *titles[] = {
+                "SHIELD",
+                "FIRE RATE",
+                "HEAL",
+                "DAMAGE"};
+
+            const char *desc1[] = {
+                "Absorb",
+                "Shoot",
+                "Restore",
+                "Deal 2x"};
+
+            const char *desc2[] = {
+                "damage",
+                "faster",
+                "2 HP",
+                "damage"};
+
+            char prices[UPGRADE_COUNT][12];
+
+            for (int i = 0; i < count; i++)
+            {
+                snprintf(prices[i], sizeof(prices[i]),
+                         "[%d]", get_upgrade_price(i));
+            }
+
+            printf("Coins: %d\n\n", coins);
+
+            print_shop_borders(count);
+            print_shop_row(titles, count);
+
+            // Empty row
+            const char *empty[] = {"", "", "", ""};
+            print_shop_row(empty, count);
+
+            // descriptions
+            print_shop_row(desc1, count);
+            print_shop_row(desc2, count);
+            print_shop_row(empty, count);
+
+            // prices
+            const char *price_ptrs[UPGRADE_COUNT];
+
+            for (int i = 0; i < count; i++)
+                price_ptrs[i] = prices[i];
+
+            print_shop_row(price_ptrs, count);
+            print_shop_borders(count);
+
+            printf("\n");
+            printf("     [1]          [2]          [3]          [4]");
+
             while (upgrade && running)
             {
                 char ch = get_char();
@@ -222,6 +280,8 @@ void run()
         if (!control_bullet_update)
         {
             update_bullets(&player, &score);
+
+            // bullets update every 2 frames
             control_bullet_update = 2;
         }
         else
@@ -229,10 +289,10 @@ void run()
 
         // player
         fire_timer += 1.0 / FPS;
-        if (fire_timer >= fire_interval)
+        if (fire_timer >= upgrades[FIRE_RATE].value)
         {
             spawn_bullet(PLAYER, player.x + 2, player.y - 1, NORMAL);
-            fire_timer -= fire_interval;
+            fire_timer -= upgrades[FIRE_RATE].value;
         }
 
         // enemies
