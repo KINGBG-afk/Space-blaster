@@ -105,19 +105,18 @@ void run()
             {
                 char ch = get_char();
 
-                if (ch == 'e')
+                switch (ch)
                 {
+                case 'e':
                     paused = 0;
-                }
-
-                else if (ch == 'u')
-                {
+                    break;
+                case 'u':
                     paused = 0;
                     upgrade = 1;
-                }
-                else if (ch == 'q')
-                {
+                    break;
+                case 'q':
                     running = 0;
+                    break;
                 }
             }
 
@@ -128,8 +127,6 @@ void run()
         {
             clear_screen();
             draw_upgrade_screen();
-
-            void draw_upgrade_shop(void);
 
             const int count = UPGRADE_COUNT;
 
@@ -184,29 +181,32 @@ void run()
 
             printf("\n");
             printf("     [1]          [2]          [3]          [4]");
+            fflush(stdout);
 
             while (upgrade && running)
             {
                 char ch = get_char();
 
-                if (ch == 'e')
+                switch (ch)
                 {
+                case 'e':
                     upgrade = 0;
-                }
-
-                else if (ch == 'p')
-                {
+                    break;
+                case 'p':
                     upgrade = 0;
                     paused = 1;
-                }
-                else if (ch == 'q')
-                {
+                    break;
+                case 'q':
                     running = 0;
+                    break;
+
+                case '1':
+                    fflush(stdout);
                 }
             }
-
             continue;
         }
+
         int key = input_poll();
 
         // handle keys
@@ -261,6 +261,7 @@ void run()
         draw_player(&player);
         draw_enemies();
         draw_bullets();
+        draw_sheild(&player);
         draw_game_screen();
 
         clear_stats_array();
@@ -382,6 +383,16 @@ void draw_player(Player *player)
                 game_screen[player->y + y][player->x + x] = c;
             }
         }
+    }
+}
+
+// please dont question me about this part
+void draw_sheild(Player *player)
+{
+    char *sheild_model = "/----\\";
+    for (int y = 0; y < 6; y++)
+    {
+        game_screen[player->y - 2][(player->x + y) - 1] = sheild_model[y];
     }
 }
 

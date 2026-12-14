@@ -1,6 +1,7 @@
 #include "bullet.h"
 #include "utils.h"
 #include "player.h"
+#include "upgrades.h"
 
 #include "enemy.h"
 
@@ -51,13 +52,26 @@ void update_bullets(Player *player, int *score)
                 bullet->owner == PLAYER)
             {
                 // hits enemy
-                *score += damage_enemy(&enemies[j], bullet->damage) * 10; // returns 1 if enemy is killed
+                // score is multiplied by 10
+                *score += damage_enemy(
+                              &enemies[j],
+                              upgrades[DOUBLE_DAMAGE].active ? bullet->damage * upgrades[DOUBLE_DAMAGE].value : bullet->damage) * 10;
                 bullet->alive = 0;
                 break;
             }
+            // check if sheild upgrade is active and hit
+            else if (upgrades[SHEILD].active && bullet->owner == ENEMY &&
+                     (bullet->x >= player->x - 1 && bullet->x <= player->x + 6) &&
+                     bullet->y == player->y - 2)
+            {
+                bullet->alive = 0;
+                break;
+            }
+
             else if ((bullet->x >= player->x && bullet->x <= player->x + PLAYER_WIDTH) &&
                      (bullet->y >= player->y && bullet->y <= player->y + PLAYER_HEIGHT) && bullet->owner == ENEMY)
             {
+
                 // hits player
                 damage_player(player, bullet->damage);
                 bullet->alive = 0;

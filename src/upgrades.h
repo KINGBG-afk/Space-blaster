@@ -29,13 +29,17 @@ typedef struct
     float upgrade_factor;
     float value;
     float min_value;
+    int active;
     int init_cost;
 } Upgrade;
 
 extern Upgrade upgrades[UPGRADE_COUNT];
 
 
-void upgrade_fire_rate();
+void upgrade_fire_rate(void);
+void upgrade_sheild(void);
+void upgrade_heal(void);
+void upgrade_double_damage(void);
 Upgrade *get_upgrade(UpgradeID id);
 int get_upgrade_price(UpgradeID id);
 #endif

@@ -1,18 +1,23 @@
 #include "upgrades.h"
 #include <stdlib.h>
 
-int coins = 0;
+int coins = 999;
+
+
+// sheild value - damage it can take and its min value is its max value
+// fire rate value - seconds till next shot
+// heal value - how many hearts you heal
+// double damage value - how many seconds its active
+
 
 Upgrade upgrades[UPGRADE_COUNT] = {
-    // ID             tyoe      level   factor   value  min_value   cost
-    {SHEILD,          TIMED,       1,    1.3,     100,   3,          5},
-    {FIRE_RATE,       PERNAMENT,   1,    0.8,     1.40,  0.25,       5},
-    {HEAL,            PERNAMENT,   1,    1,       1,     1,          5},
-    {DOUBLE_DAMAGE,   TIMED,       1,    2,       1,     2,          5}
+    // ID             tyoe      level   factor   value  min_value   active   cost
+    {SHEILD,          TIMED,       1,    2,       1,     20,         0,       5},
+    {FIRE_RATE,       PERNAMENT,   1,    0.8,     1.40,  0.25,       1,       5},
+    {HEAL,            PERNAMENT,   1,    2,       1,     5,          1,       5},
+    {DOUBLE_DAMAGE,   TIMED,       1,    2,       1,     10,          0,       5}
 };
 
-
-int fire_rate_level = 1;
 
 Upgrade *get_upgrade(UpgradeID id)
 {
@@ -28,15 +33,59 @@ int get_upgrade_price(UpgradeID id) {
     return upgrades[id].init_cost * upgrades[id].level; 
 }
 
-void upgrade_fire_rate()
+void upgrade_fire_rate(void)
 {
-    if (upgrades[FIRE_RATE].value > upgrades[FIRE_RATE].min_value)
+    Upgrade *fire_rate = get_upgrade(FIRE_RATE);
+    if (fire_rate->value > fire_rate->min_value)
     {
-        upgrades[FIRE_RATE].value *= upgrades[FIRE_RATE].upgrade_factor;
+        fire_rate->value *= fire_rate->upgrade_factor;
 
-        if (upgrades[FIRE_RATE].value < upgrades[FIRE_RATE].min_value)
+        if (fire_rate->value < fire_rate->min_value)
         {
-            upgrades[FIRE_RATE].value = upgrades[FIRE_RATE].min_value;
+            fire_rate->value = fire_rate->min_value;
+        }
+    }
+}
+
+void upgrade_sheild(void)
+{
+    Upgrade *sheild = get_upgrade(SHEILD); 
+    // not my proudest work but min_value is actually its max_value
+    if (sheild->value < sheild->min_value)
+    {
+        sheild->value *= sheild->upgrade_factor;
+    
+        if (sheild->value > sheild->min_value)
+        {
+            sheild->value = sheild->min_value;
+        }
+    }
+}
+
+void upgrade_heal(void)
+{
+    Upgrade *heal = get_upgrade(HEAL); 
+    if (heal->value < heal->min_value)
+    {
+        heal->value *= heal->upgrade_factor;
+    
+        if (heal->value > heal->min_value)
+        {
+            heal->value = heal->min_value;
+        }
+    }
+}
+
+void upgrade_double_damage(void)
+{
+    Upgrade *double_damage = get_upgrade(HEAL); 
+    if (double_damage->value > double_damage->min_value)
+    {
+        double_damage->value *= double_damage->upgrade_factor;
+    
+        if (double_damage->value < double_damage->min_value)
+        {
+            double_damage->value = double_damage->min_value;
         }
     }
 }

@@ -62,12 +62,12 @@ void draw_pause_screen(void)
 
 void draw_upgrade_screen(void)
 {
-    center_text("_   _                           _          ", term_cols);
+    center_text(" _   _                           _          ", term_cols);
     center_text("| | | |_ __   __ _ _ __ __ _  __| | ___  ___", term_cols);
-    center_text("| | | | '_ \\ / _` | '__/ _` |/ _` |/ _ \\/ __|", term_cols);
-    center_text("| |_| | |_) | (_| | | | (_| | (_| |  __/\\__ \\", term_cols);
-    center_text(" \\___/| .__/ \\__, |_|  \\__,_|\\__,_|\\___||___/", term_cols);
-    center_text("      |_|    |___/                          ", term_cols);
+    center_text(" | | | | '_ \\ / _` | '__/ _` |/ _` |/ _ \\/ __|", term_cols);
+    center_text(" | |_| | |_) | (_| | | | (_| | (_| |  __/\\__ \\", term_cols);
+    center_text("  \\___/| .__/ \\__, |_|  \\__,_|\\__,_|\\___||___/", term_cols);
+    center_text("       |_|    |___/                          ", term_cols);
 
     printf("\n");
     center_text("Press E to contnue", term_cols);

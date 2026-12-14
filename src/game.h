@@ -20,6 +20,7 @@ void draw_enemies(void);
 void draw_bullets(void);
 void draw_game_screen(void);
 void draw_stats_screen(void);
+void draw_sheild(Player *player);
 void exit_game(void);
 
 #endif
