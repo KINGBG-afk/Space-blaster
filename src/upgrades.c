@@ -5,7 +5,6 @@
 #include "timer.h"
 #include "upgrades.h"
 
-
 int coins = 999;
 double double_damage_expires = 0.0;
 
@@ -16,12 +15,10 @@ double double_damage_expires = 0.0;
 
 Upgrade upgrades[UPGRADE_COUNT] = {
     // ID             tyoe      level   factor   value  min_value   active   cost
-    {SHEILD,          TIMED,       1,    2,       1,     20,         0,       5},
-    {FIRE_RATE,       PERNAMENT,   1,    0.8,     1.40,  0.25,       1,       5},
-    {HEAL,            PERNAMENT,   1,    2,       1,     5,          1,       5},
-    {DOUBLE_DAMAGE,   TIMED,       1,    2,       1,     10,         0,       5}
-};
-
+    {SHEILD, TIMED, 1, 2, 10, 20, 0, 5},
+    {FIRE_RATE, PERNAMENT, 1, 0.8, 1.40, 0.25, 1, 5},
+    {HEAL, PERNAMENT, 1, 2, 1, 5, 1, 5},
+    {DOUBLE_DAMAGE, TIMED, 1, 2, 1, 10, 0, 5}};
 
 Upgrade *get_upgrade(UpgradeID id)
 {
@@ -44,9 +41,11 @@ void upgrade_fire_rate(void)
     if (fire_rate->value > fire_rate->min_value)
     {
         fire_rate->value *= fire_rate->upgrade_factor;
+        fire_rate->level++;
 
         if (fire_rate->value < fire_rate->min_value)
         {
+            fire_rate->level--;
             fire_rate->value = fire_rate->min_value;
         }
     }
@@ -59,9 +58,11 @@ void upgrade_sheild(void)
     if (sheild->value < sheild->min_value)
     {
         sheild->value *= sheild->upgrade_factor;
+        sheild->level++;
 
         if (sheild->value > sheild->min_value)
         {
+            sheild->level--;
             sheild->value = sheild->min_value;
         }
     }
@@ -73,9 +74,11 @@ void upgrade_heal(void)
     if (heal->value < heal->min_value)
     {
         heal->value *= heal->upgrade_factor;
+        heal->level++;
 
         if (heal->value > heal->min_value)
         {
+            heal->level--;
             heal->value = heal->min_value;
         }
     }
@@ -87,9 +90,11 @@ void upgrade_double_damage(void)
     if (double_damage->value > double_damage->min_value)
     {
         double_damage->value *= double_damage->upgrade_factor;
+        double_damage->level++;
 
         if (double_damage->value < double_damage->min_value)
         {
+            double_damage->level--;
             double_damage->value = double_damage->min_value;
         }
     }
@@ -129,7 +134,7 @@ void damage_shield(int damage)
     }
 }
 
-void activate_double_damage()
+void activate_double_damage(void)
 {
 
     Upgrade *u = get_upgrade(DOUBLE_DAMAGE);
@@ -151,5 +156,16 @@ void activate_double_damage()
     {
         u->active = 1;
         double_damage_expires = now + u->value;
+    }
+}
+
+void update_double_damage()
+{
+    Upgrade *damage = get_upgrade(DOUBLE_DAMAGE);
+
+    if (damage->active && get_time() >= double_damage_expires)
+    {
+        damage->active = 0;
+        double_damage_expires = 0.0;
     }
 }

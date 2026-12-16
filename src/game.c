@@ -188,6 +188,7 @@ void run()
             {
                 char ch = get_char();
 
+                // BUG: screen not updating when buying
                 switch (ch)
                 {
                 case 'e':
@@ -202,16 +203,29 @@ void run()
                     break;
 
                 case '1':
-                    upgrade_sheild();
-                    break;
+                    if (can_pay(get_upgrade_price(SHEILD)))
+                    {
+                        upgrade_sheild();
+                    }
+
+                    continue;
                 case '2':
-                    upgrade_fire_rate();
+                    if (can_pay(get_upgrade_price(FIRE_RATE)))
+                    {
+                        upgrade_fire_rate();
+                    }
                     break;
                 case '3':
-                    upgrade_heal();
+                    if (can_pay(get_upgrade_price(HEAL)))
+                    {
+                        upgrade_heal();
+                    }
                     break;
                 case '4':
-                    upgrade_double_damage();
+                    if (can_pay(get_upgrade_price(DOUBLE_DAMAGE)))
+                    {
+                        upgrade_double_damage();
+                    }
                     break;
                 }
             }
@@ -281,7 +295,7 @@ void run()
 
         clear_stats_array();
         draw_stats(1, 0, score_buffer);
-        draw_stats(2, 0, coins_buffer);
+        draw_stats(1, 1, coins_buffer);
         draw_stats_screen();
 
         // HACK: what im doing is not recomended at all
@@ -329,23 +343,29 @@ void run()
                 enemies[i].last_shot = now;
             }
         }
+
+        // moves same speed as bullets
         if (!control_bullet_update)
         {
             // drops
             update_drops(&player);
         }
-        // TEMP: please dont judge me for this
-        Upgrade *damage = get_upgrade(DOUBLE_DAMAGE);
 
-        if (damage->active && get_time() >= double_damage_expires)
-        {
-            damage->active = 0;
-            double_damage_expires = 0.0;
-        }
+        update_double_damage();
 
         limit_fps(FPS);
     }
     exit_game();
+}
+
+int can_pay(int price)
+{
+    if (coins >= price)
+    {
+        coins -= price;
+        return 1;
+    }
+    return 0;
 }
 
 void collect_drop(Drop *drop, Player *player)

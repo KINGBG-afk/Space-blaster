@@ -9,8 +9,9 @@
 
 void start_game(void);
 void draw_main_screen();
-void run();
 void run(void);
+int can_pay(int price);
+void update_double_damage();
 void draw_upgrade_screen();
 void pause_menu();
 void collect_drop(Drop *drop, Player *player);

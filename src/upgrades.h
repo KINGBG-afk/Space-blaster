@@ -40,7 +40,8 @@ typedef struct
 extern Upgrade upgrades[UPGRADE_COUNT];
 
 void activate_shield(void);
-void activate_double_damage();
+void activate_double_damage(void);
+void update_double_damage(void);
 void damage_shield(int damage);
 void upgrade_fire_rate(void);
 void upgrade_sheild(void);
