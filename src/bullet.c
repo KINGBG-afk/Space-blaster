@@ -2,6 +2,7 @@
 #include "utils.h"
 #include "player.h"
 #include "upgrades.h"
+#include "drop.h"
 
 #include "enemy.h"
 
@@ -47,25 +48,40 @@ void update_bullets(Player *player, int *score)
                 continue;
 
             // check if bullet hit something
-            if ((bullet->x >= enemies[j].x && bullet->x <= enemies[j].x + get_enemy_width(enemies[i].enemy_type)) &&
-                (bullet->y >= enemies[j].y && bullet->y <= enemies[j].y + get_enemy_height(enemies[i].enemy_type)) &&
+            if ((bullet->x >= enemies[j].x && bullet->x <= enemies[j].x + get_enemy_width(enemies[j].enemy_type)) &&
+                (bullet->y >= enemies[j].y && bullet->y <= enemies[j].y + get_enemy_height(enemies[j].enemy_type)) &&
                 bullet->owner == PLAYER)
             {
+                int was_alive = enemies[j].alive;
                 // hits enemy
                 // score is multiplied by 10
                 *score += damage_enemy(
                               &enemies[j],
-                              upgrades[DOUBLE_DAMAGE].active ? bullet->damage * upgrades[DOUBLE_DAMAGE].value : bullet->damage) * 10;
+                              upgrades[DOUBLE_DAMAGE].active
+                                  ? bullet->damage * upgrades[DOUBLE_DAMAGE].value
+                                  : bullet->damage) *
+                          10;
+
+                if (was_alive && !enemies[j].alive)
+                {
+                    spawn_drop(
+                        enemies[j].x + get_enemy_width(enemies[j].enemy_type) / 2,
+                        enemies[i].y);
+                }
+
                 bullet->alive = 0;
                 break;
             }
+
             // check if sheild upgrade is active and hit
-            else if (upgrades[SHEILD].active && bullet->owner == ENEMY &&
-                     (bullet->x >= player->x - 1 && bullet->x <= player->x + 6) &&
+            else if (upgrades[SHEILD].active &&
+                     bullet->x >= player->x - 1 &&
+                     bullet->x <= player->x + 4 &&
                      bullet->y == player->y - 2)
             {
+                damage_shield(bullet->damage);
                 bullet->alive = 0;
-                break;
+                break;;
             }
 
             else if ((bullet->x >= player->x && bullet->x <= player->x + PLAYER_WIDTH) &&

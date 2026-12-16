@@ -1,7 +1,11 @@
 #ifndef UPGRADES_H
+
+#include "player.h"
+
 #define UPGRADES_H
 
 extern int coins;
+extern double double_damage_expires;
 
 typedef enum
 {
@@ -35,11 +39,14 @@ typedef struct
 
 extern Upgrade upgrades[UPGRADE_COUNT];
 
-
+void activate_shield(void);
+void activate_double_damage();
+void damage_shield(int damage);
 void upgrade_fire_rate(void);
 void upgrade_sheild(void);
 void upgrade_heal(void);
 void upgrade_double_damage(void);
+void apply_heal(Player *player);
 Upgrade *get_upgrade(UpgradeID id);
 int get_upgrade_price(UpgradeID id);
 #endif

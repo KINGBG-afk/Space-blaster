@@ -11,6 +11,7 @@
 #include "upgrades.h"
 #include "colors.h"
 #include "render.h"
+#include "drop.h"
 
 // apperently if its called 'pause'
 // the program gives a segmentation fault for some reason
@@ -76,7 +77,7 @@ void run()
 
     for (int i = 0; i < 7; i++)
     {
-        spawn_enemy((6 * i) + 1, 10, Robert);
+        spawn_enemy((6 * i) + 1, 10, Steve);
     }
 
     input_init();
@@ -201,7 +202,17 @@ void run()
                     break;
 
                 case '1':
-                    fflush(stdout);
+                    upgrade_sheild();
+                    break;
+                case '2':
+                    upgrade_fire_rate();
+                    break;
+                case '3':
+                    upgrade_heal();
+                    break;
+                case '4':
+                    upgrade_double_damage();
+                    break;
                 }
             }
             continue;
@@ -261,7 +272,11 @@ void run()
         draw_player(&player);
         draw_enemies();
         draw_bullets();
-        draw_sheild(&player);
+
+        if (upgrades[SHEILD].active)
+            draw_sheild(&player);
+
+        draw_drops();
         draw_game_screen();
 
         clear_stats_array();
@@ -314,9 +329,46 @@ void run()
                 enemies[i].last_shot = now;
             }
         }
+        if (!control_bullet_update)
+        {
+            // drops
+            update_drops(&player);
+        }
+        // TEMP: please dont judge me for this
+        Upgrade *damage = get_upgrade(DOUBLE_DAMAGE);
+
+        if (damage->active && get_time() >= double_damage_expires)
+        {
+            damage->active = 0;
+            double_damage_expires = 0.0;
+        }
+
         limit_fps(FPS);
     }
     exit_game();
+}
+
+void collect_drop(Drop *drop, Player *player)
+{
+    switch (drop->upgrade_id)
+    {
+    case SHEILD:
+        activate_shield();
+        break;
+
+    case DOUBLE_DAMAGE:
+        activate_double_damage();
+        break;
+
+    case HEAL:
+        apply_heal(player);
+        break;
+
+    default:
+        break;
+    }
+
+    drop->alive = 0;
 }
 
 void clear_screen_array(void)
@@ -393,6 +445,37 @@ void draw_sheild(Player *player)
     for (int y = 0; y < 6; y++)
     {
         game_screen[player->y - 2][(player->x + y) - 1] = sheild_model[y];
+    }
+}
+
+void draw_drops(void)
+{
+    for (int i = 0; i < MAX_DROPS; i++)
+    {
+        if (!drops[i].alive)
+            continue;
+
+        char symbol;
+
+        switch (drops[i].upgrade_id)
+        {
+        case SHEILD:
+            symbol = 'S';
+            break;
+
+        case HEAL:
+            symbol = 'H';
+            break;
+
+        case DOUBLE_DAMAGE:
+            symbol = 'D';
+            break;
+
+        default:
+            break;
+        }
+
+        game_screen[drops[i].y][drops[i].x] = symbol;
     }
 }
 
