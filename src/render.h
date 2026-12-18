@@ -34,14 +34,9 @@ void draw_main_screen(void)
     center_text("|     Press U for upgrade menu      |", term_cols);
     center_text("|         Press P to pause          |", term_cols);
     center_text(" |___________________________________|\n", term_cols);
+    printf(RESET);
     center_text("Press E to play", term_cols);
     center_text("Press Q to exit", term_cols);
-
-    printf("\n" RED);
-    center_text("WARNING!", term_cols);
-    center_text("DO NOT USE Ctrl+C to exit the program!", term_cols);
-    center_text("it may lead to unexpected behavior", term_cols);
-    printf(RESET);
 }
 
 void draw_pause_screen(void)

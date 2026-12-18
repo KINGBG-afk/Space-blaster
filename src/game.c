@@ -12,6 +12,7 @@
 #include "colors.h"
 #include "render.h"
 #include "drop.h"
+#include "save.h"
 
 // apperently if its called 'pause'
 // the program gives a segmentation fault for some reason
@@ -21,6 +22,7 @@ int upgrade = 0;
 
 int running = 0;
 int score = 0;
+int selected_slot = 0;
 
 // this is what the player will see
 // MIN_ROWS + 1 is for the border - same for MIN_COLS but we also add a null character
@@ -29,14 +31,65 @@ char stats_screen[STATS_ROWS + 1][MIN_COLS + 1];
 
 void start_game(void)
 {
-    /*
-    draw_main_screen();
-
     // NOTE add this when game is done
+
+    // TODO force the user to select a save slot and show it to him
+    SaveData slot_data[MAX_SAVE_SLOTS];
+    int slot_available[MAX_SAVE_SLOTS];
+    char slot_text[MAX_SAVE_SLOTS][128];
+
+    draw_main_screen();
+    center_text("Select your save slot", term_cols);
+
+    for (int i = 0; i < MAX_SAVE_SLOTS; i++)
+    {
+        int slot_number = 1 + i;
+
+        slot_available[i] = save_exists(slot_number);
+
+        if (slot_available[i])
+        {
+            // load the save
+            if (load_game_state(&slot_data[i], slot_number))
+            {
+                snprintf(slot_text[i], sizeof(slot_text[i]),
+                         "Slot %d: Coins: %d; Score %d",
+                         slot_number,
+                         slot_data[i].coins,
+                         slot_data[i].score);
+            }
+            // if it fails that means its corrupted
+            else
+            {
+                snprintf(slot_text[i], sizeof(slot_text[i]),
+                         "Slot %d: Corrupted save", slot_number);
+            }
+        }
+        // wow we found a free slot
+        else
+        {
+            snprintf(slot_text[i],
+                     sizeof(slot_text[i]),
+                     "Slot %d: Empty",
+                     slot_number);
+        }
+    }
+
+    for (int i = 0; i < MAX_SAVE_SLOTS; i++)
+    {
+        center_text(slot_text[i], term_cols);
+    }
+
+    printf("\n" RED);
+    center_text("WARNING!", term_cols);
+    center_text("DO NOT USE Ctrl+C to exit the program!", term_cols);
+    center_text("it may lead to unexpected behavior", term_cols);
+    printf(RESET);
 
     // TODO handle big characters
 
     char ch = 'a';
+    // make it instead of 'e' to select a slot and continue
     while (ch != 'e')
     {
         ch = get_char();
@@ -45,8 +98,20 @@ void start_game(void)
             exit_game();
             return;
         }
+
+        if (ch == '1')
+        {
+            selected_slot = 1;
+        }
+        if (ch == '2')
+        {
+            selected_slot = 2;
+        }
+        if (ch == '3')
+        {
+            selected_slot = 3;
+        }
     }
-    */
 
     run();
 }
@@ -208,7 +273,7 @@ void run()
                         upgrade_sheild();
                     }
 
-                    continue;
+                    break;
                 case '2':
                     if (can_pay(get_upgrade_price(FIRE_RATE)))
                     {
@@ -260,6 +325,18 @@ void run()
             case 'q':
                 running = 0;
                 break;
+
+            case 's':
+                SaveData data;
+                data.coins = coins;
+                data.score = score;
+
+                for (int i = 0; i < 4; i++)
+                {
+                    data.upgrade_levels[i] = upgrades[i].level;
+                }
+
+                save_game_state(&data, selected_slot);
             }
         }
 
