@@ -7,6 +7,7 @@ Drop drops[MAX_DROPS];
 
 void spawn_drop(int x, int y)
 {
+    // TODO add this when final build is done
     // if (rand() % 100 >= DROP_CHANCE)
     //     return;
 
@@ -36,25 +37,25 @@ void update_drops(Player *player)
 {
     for (int i = 0; i < MAX_DROPS; i++)
     {
-        // Drop *drop = &drop[i];
+        Drop *drop = &drops[i];
 
-        if (!drops[i].alive)
+        if (!drop->alive)
             continue;
 
-        drops[i].y++;
+        drop->y++;
 
-        if (drops[i].y >= MIN_ROWS - 1)
+        if (drop->y >= MIN_ROWS - 1)
         {
-            drops[i].alive = 0;
+            drop->alive = 0;
             continue;
         }
         // check player collision
-        if (drops[i].x >= player->x &&
-            drops[i].x < player->x + PLAYER_WIDTH &&
-            drops[i].y >= player->y &&
-            drops[i].y < player->y + PLAYER_HEIGHT)
+        if (drop->x >= player->x &&
+            drop->x < player->x + PLAYER_WIDTH &&
+            drop->y >= player->y &&
+            drop->y < player->y + PLAYER_HEIGHT)
         {
-            switch (drops[i].upgrade_id)
+            switch (drop->upgrade_id)
             {
             case SHEILD:
                 upgrades[SHEILD].active = 1;
@@ -66,13 +67,14 @@ void update_drops(Player *player)
 
             case DOUBLE_DAMAGE:
                 upgrades[DOUBLE_DAMAGE].active = 1;
+                activate_double_damage();
                 break;
 
             default:
                 break;
             }
 
-            drops[i].alive = 0;
+            drop->alive = 0;
         }
     }
 }

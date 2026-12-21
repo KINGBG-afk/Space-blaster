@@ -23,9 +23,7 @@ Upgrade upgrades[UPGRADE_COUNT] = {
 Upgrade *get_upgrade(UpgradeID id)
 {
     if (id < 0 || id >= UPGRADE_COUNT)
-    {
         return NULL;
-    }
 
     return &upgrades[id];
 }

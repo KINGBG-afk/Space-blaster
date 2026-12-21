@@ -72,10 +72,7 @@ void center_text_width(const char *s, int n)
 
     int padding = (n - len) / 2;
 
-    printf("%*s%s%*s",
-           padding, "",
-           s,
-           n - padding - len, "");
+    printf("%*s%s%*s", padding, "", s, n - padding - len, "");
 }
 
 int terminal_size_ok()
@@ -83,6 +80,7 @@ int terminal_size_ok()
     struct winsize ws;
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1)
         return 0;
+
     return ws.ws_col >= MIN_COLS && ws.ws_row > MIN_ROWS + STATS_ROWS;
 }
 
@@ -91,7 +89,7 @@ int update_terminal_size(void)
     struct winsize ws;
 
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1)
-        return -1;
+        return 1;
 
     term_cols = ws.ws_col;
     term_rows = ws.ws_row;

@@ -53,7 +53,7 @@ void update_bullets(Player *player, int *score)
                 bullet->owner == PLAYER)
             {
                 int was_alive = enemies[j].alive;
-                // hits enemy
+
                 // score is multiplied by 10
                 *score += damage_enemy(
                               &enemies[j],
@@ -63,11 +63,7 @@ void update_bullets(Player *player, int *score)
                           10;
 
                 if (was_alive && !enemies[j].alive)
-                {
-                    spawn_drop(
-                        enemies[j].x + get_enemy_width(enemies[j].enemy_type) / 2,
-                        enemies[i].y);
-                }
+                    spawn_drop(enemies[j].x + get_enemy_width(enemies[j].enemy_type) / 2, enemies[i].y);
 
                 bullet->alive = 0;
                 break;
@@ -77,17 +73,17 @@ void update_bullets(Player *player, int *score)
             else if (upgrades[SHEILD].active &&
                      bullet->x >= player->x - 1 &&
                      bullet->x <= player->x + 4 &&
-                     bullet->y == player->y - 2)
+                     bullet->y == player->y - 2 &&
+                     bullet->owner == ENEMY)
             {
                 damage_shield(bullet->damage);
                 bullet->alive = 0;
-                break;;
+                break;
             }
 
             else if ((bullet->x >= player->x && bullet->x <= player->x + PLAYER_WIDTH) &&
                      (bullet->y >= player->y && bullet->y <= player->y + PLAYER_HEIGHT) && bullet->owner == ENEMY)
             {
-
                 // hits player
                 damage_player(player, bullet->damage);
                 bullet->alive = 0;

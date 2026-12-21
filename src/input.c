@@ -16,9 +16,8 @@ void input_shutdown(void)
 int input_poll(void)
 {
     if (_kbhit())
-    {
         return _getch();
-    }
+
     return -1;
 }
 
@@ -68,11 +67,8 @@ int input_poll(void)
     if (select(STDIN_FILENO + 1, &set, NULL, NULL, &timeout) > 0)
     {
         char c;
-
         if (read(STDIN_FILENO, &c, 1) == 1)
-        {
             return c;
-        }
     }
     return -1;
 }

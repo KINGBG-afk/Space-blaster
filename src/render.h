@@ -11,7 +11,7 @@
 #define CARD_GAP 2
 void draw_main_screen(void)
 {
-    // NOTE this is only needed for the starting screen of the game
+    // NOTE this func call is only needed for the starting screen of the game
     // it is not my responsability to fix it always after you resize the window
     update_terminal_size();
 

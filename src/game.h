@@ -1,9 +1,9 @@
-#include "player.h"
-#include "drop.h"
 
-// #ifndef - meaning if GAME_H is not defined
 #ifndef GAME_H
 #define GAME_H
+
+#include "player.h"
+#include "drop.h"
 
 #define FPS 20
 

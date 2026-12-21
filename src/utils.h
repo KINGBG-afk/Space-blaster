@@ -2,10 +2,10 @@
 #define UTILS_H
 
 // min to display the game screen
-#define MIN_ROWS 26
+#define MIN_ROWS 25
 #define MIN_COLS 84
 
-#define STATS_ROWS 3
+#define STATS_ROWS 4
 
 // externs means that it will be defined in utils.c
 extern unsigned short term_cols;

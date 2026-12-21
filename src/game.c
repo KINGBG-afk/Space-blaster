@@ -14,8 +14,7 @@
 #include "drop.h"
 #include "save.h"
 
-// apperently if its called 'pause'
-// the program gives a segmentation fault for some reason
+
 int paused = 0;
 
 int upgrade = 0;
@@ -60,23 +59,13 @@ void start_game(void)
             }
             // if it fails that means its corrupted
             else
-            {
                 snprintf(slot_text[i], sizeof(slot_text[i]),
                          "Slot %d: Corrupted save", slot_number);
-            }
         }
         // wow we found a free slot
         else
-        {
-            snprintf(slot_text[i],
-                     sizeof(slot_text[i]),
-                     "Slot %d: Empty",
-                     slot_number);
-        }
-    }
+            snprintf(slot_text[i], sizeof(slot_text[i]), "Slot %d: Empty", slot_number);
 
-    for (int i = 0; i < MAX_SAVE_SLOTS; i++)
-    {
         center_text(slot_text[i], term_cols);
     }
 
@@ -88,9 +77,9 @@ void start_game(void)
 
     // TODO handle big characters
 
-    char ch = 'a';
+    char ch;
     // make it instead of 'e' to select a slot and continue
-    while (ch != 'e')
+    while (ch = get_char() != 'e')
     {
         ch = get_char();
         if (ch == 'q')
@@ -99,18 +88,8 @@ void start_game(void)
             return;
         }
 
-        if (ch == '1')
-        {
-            selected_slot = 1;
-        }
-        if (ch == '2')
-        {
-            selected_slot = 2;
-        }
-        if (ch == '3')
-        {
-            selected_slot = 3;
-        }
+        if (ch >= '1' && ch <= '3')
+            selected_slot = ch - '0';
     }
 
     run();
@@ -129,6 +108,7 @@ void run()
     char score_buffer[14] = {0};
     char health_buffer[128] = {0};
     char coins_buffer[10] = {0};
+    char buffs_buffer[128] = {0};
 
     Player player = {
         .x = 10,
@@ -141,9 +121,7 @@ void run()
     int control_bullet_update = 0;
 
     for (int i = 0; i < 7; i++)
-    {
-        spawn_enemy((6 * i) + 1, 10, Steve);
-    }
+        spawn_enemy((6 * i) + 1, 3, Steve);
 
     input_init();
     clear_screen();
@@ -311,7 +289,7 @@ void run()
                 move_player_right(&player);
                 break;
 
-            // game cannot be paused and accessing the upgrade menu at the same time
+            // game cannot be paused and in the upgrade menu at the same time
             case 'p':
                 if (upgrade)
                     continue;
@@ -327,16 +305,7 @@ void run()
                 break;
 
             case 's':
-                SaveData data;
-                data.coins = coins;
-                data.score = score;
-
-                for (int i = 0; i < 4; i++)
-                {
-                    data.upgrade_levels[i] = upgrades[i].level;
-                }
-
-                save_game_state(&data, selected_slot);
+                save_current_state(selected_slot, coins, score);
             }
         }
 
@@ -373,6 +342,7 @@ void run()
         clear_stats_array();
         draw_stats(1, 0, score_buffer);
         draw_stats(1, 1, coins_buffer);
+        draw_stats(1, 2, "Buffs");
         draw_stats_screen();
 
         // HACK: what im doing is not recomended at all
@@ -421,15 +391,13 @@ void run()
             }
         }
 
-        // moves same speed as bullets
+        // moves drops the same speed as bullets
         if (!control_bullet_update)
         {
-            // drops
             update_drops(&player);
         }
 
         update_double_damage();
-
         limit_fps(FPS);
     }
     exit_game();
@@ -445,44 +413,16 @@ int can_pay(int price)
     return 0;
 }
 
-void collect_drop(Drop *drop, Player *player)
-{
-    switch (drop->upgrade_id)
-    {
-    case SHEILD:
-        activate_shield();
-        break;
-
-    case DOUBLE_DAMAGE:
-        activate_double_damage();
-        break;
-
-    case HEAL:
-        apply_heal(player);
-        break;
-
-    default:
-        break;
-    }
-
-    drop->alive = 0;
-}
-
 void clear_screen_array(void)
 {
     for (int y = 0; y < MIN_ROWS; y++)
     {
         memset(game_screen[y], '.', MIN_COLS);
-        for (int x = 0; x < MIN_COLS; x++)
-        {
-            // Top and bottom borders
-            if (y == MIN_ROWS - 1 || y == 0)
-                game_screen[y][x] = '|';
+        int border_row = (y == 0 || y == MIN_ROWS - 1);
 
-            // Left and right borders
-            if (x == MIN_COLS - 1 || x == 0)
-                game_screen[y][x] = '|';
-        }
+        memset(game_screen[y], border_row ? '|' : '.', MIN_COLS);
+        game_screen[y][0] = game_screen[y][MIN_COLS - 1] = '|';
+
         game_screen[y][MIN_COLS] = '\0';
     }
 }
@@ -492,17 +432,11 @@ void clear_stats_array(void)
     for (int y = 0; y < STATS_ROWS; y++)
     {
         memset(stats_screen[y], ' ', MIN_COLS);
+        int border_row = (y == STATS_ROWS - 1);
 
-        for (int x = 0; x < MIN_COLS; x++)
-        {
-            // Top and bottom borders
-            if (y == STATS_ROWS - 1)
-                stats_screen[y][x] = '|';
+        memset(stats_screen[y], border_row ? '|' : ' ', MIN_COLS);
+        stats_screen[y][0] = stats_screen[y][MIN_COLS - 1] = '|';
 
-            // Left and right borders
-            if (x == MIN_COLS - 1 || x == 0)
-                stats_screen[y][x] = '|';
-        }
         stats_screen[y][MIN_COLS] = '\0';
     }
 }
@@ -528,9 +462,7 @@ void draw_player(Player *player)
         {
             char c = player_model[y][x];
             if (c != ' ')
-            {
                 game_screen[player->y + y][player->x + x] = c;
-            }
         }
     }
 }
@@ -540,9 +472,7 @@ void draw_sheild(Player *player)
 {
     char *sheild_model = "/----\\";
     for (int y = 0; y < 6; y++)
-    {
         game_screen[player->y - 2][(player->x + y) - 1] = sheild_model[y];
-    }
 }
 
 void draw_drops(void)
@@ -569,7 +499,7 @@ void draw_drops(void)
             break;
 
         default:
-            break;
+            continue;
         }
 
         game_screen[drops[i].y][drops[i].x] = symbol;
@@ -597,9 +527,7 @@ void draw_enemies(void)
 
                 if (screen_x >= 0 && screen_x < MIN_COLS &&
                     screen_y >= 0 && screen_y < MIN_ROWS)
-                {
                     game_screen[screen_y][screen_x] = model[y][x];
-                }
             }
         }
     }

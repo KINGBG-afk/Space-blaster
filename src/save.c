@@ -1,3 +1,4 @@
+#include "upgrades.h"
 #include "save.h"
 
 #include <stdio.h>
@@ -32,9 +33,8 @@ static int create_directory(const char *path)
 #else
 
     if (mkdir(path, 0700) == 0)
-    {
         return 1;
-    }
+
     return errno == EEXIST;
 #endif
 }
@@ -82,7 +82,7 @@ int get_save_path(char *buffer, size_t size, int slot)
     if (snprintf(base_dir, sizeof(base_dir), "%s", local) >= (int)sizeof(base_dir))
         return 0;
 #else
-    const char *xdg = getenv("XDG_DATA_HOME");
+    char *xdg = getenv("XDG_DATA_HOME");
 
     if (xdg != NULL && xdg[0] == '/')
     {
@@ -91,7 +91,7 @@ int get_save_path(char *buffer, size_t size, int slot)
     }
     else
     {
-        // XDG spec: ignore XDG_DATA_HOME if it's empty or relative
+        // ignore XDG_DATA_HOME if its empty or relative
         const char *home = getenv("HOME");
 
         if (home == NULL || *home == '\0')
@@ -135,9 +135,7 @@ int save_game_state(SaveData *data, int slot)
 
     // we have 4 upgrades in total so 4 it is
     for (int i = 0; i < 4; i++)
-    {
         fprintf(file, "%d\n", data->upgrade_levels[i]);
-    }
 
     fclose(file);
     return 1;
@@ -213,4 +211,15 @@ int save_exists(int slot)
 
     fclose(file);
     return 1;
+}
+void save_current_state(int slot, int coins, int score)
+{
+    SaveData data;
+    data.coins = coins;
+    data.score = score;
+
+    for (int i = 0; i < 4; i++)
+        data.upgrade_levels[i] = upgrades[i].level;
+
+    save_game_state(&data, slot);
 }

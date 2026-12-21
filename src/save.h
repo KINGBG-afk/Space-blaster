@@ -23,5 +23,6 @@ int save_game_state(SaveData *data, int slot);
 int load_game_state(SaveData *data, int slot);
 int get_save_path(char *buffer, size_t size, int slot);
 int save_exists(int slot);
+void save_current_state(int slot, int coins, int score);
 
 #endif

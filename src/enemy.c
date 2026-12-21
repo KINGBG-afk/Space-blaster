@@ -23,7 +23,7 @@ const char **get_enemy_model(EnemyType type)
     case Robert:
         return robert_model;
 
-    // good luck not getting the default case
+    // good luck getting the default case
     default:
         return NULL;
     }
