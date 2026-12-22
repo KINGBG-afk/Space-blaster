@@ -3,7 +3,6 @@
 #define GAME_H
 
 #include "player.h"
-#include "drop.h"
 
 #define FPS 20
 
@@ -14,7 +13,7 @@ int can_pay(int price);
 void update_double_damage();
 void draw_upgrade_screen();
 void pause_menu();
-void collect_drop(Drop *drop, Player *player);
+void start_new_wave(void);
 void clear_screen_array(void);
 void clear_stats_array(void);
 void draw_stats(int x, int y, char *s);

@@ -14,14 +14,16 @@
 #include "drop.h"
 #include "save.h"
 
-
 int paused = 0;
-
 int upgrade = 0;
-
 int running = 0;
 int score = 0;
 int selected_slot = 0;
+
+int current_wave = 0;
+int enemies_per_wave = 0;
+
+// TODO next step is to test it on windows
 
 // this is what the player will see
 // MIN_ROWS + 1 is for the border - same for MIN_COLS but we also add a null character
@@ -117,14 +119,12 @@ void run()
         .damage = 1,
     };
 
-    // bullets update 30 times a second so we need to limit it
+    // bullets update 20 times a second so we need to limit it
     int control_bullet_update = 0;
-
-    for (int i = 0; i < 7; i++)
-        spawn_enemy((6 * i) + 1, 3, Steve);
 
     input_init();
     clear_screen();
+    start_new_wave();
     while (running)
     {
         update_terminal_size();
@@ -158,6 +158,8 @@ void run()
                     paused = 0;
                     upgrade = 1;
                     break;
+                case 's':
+                    save_current_state(selected_slot, coins, score);
                 case 'q':
                     running = 0;
                     break;
@@ -398,6 +400,10 @@ void run()
         }
 
         update_double_damage();
+
+        if (count_enemies_alive() == 0)
+            start_new_wave();
+
         limit_fps(FPS);
     }
     exit_game();
@@ -411,6 +417,34 @@ int can_pay(int price)
         return 1;
     }
     return 0;
+}
+
+void start_new_wave(void)
+{
+    current_wave++;
+
+    int enemy_count = 5 + (current_wave - 1) * 2;
+
+    // i manually did the math and yes its 13
+    int enemies_per_row = 13;
+
+    if (enemy_count > MAX_ENEMIES)
+        enemy_count = MAX_ENEMIES;
+
+    for (int i = 0; i < enemy_count; i++)
+    {
+        EnemyType type = get_random_enemy();
+
+        int row = i / enemies_per_row;
+        int col = i % enemies_per_row;
+
+        // it looks better when there is 2 spaces between enemies
+        int x = 2 + col * (get_enemy_width(type) + 2);
+        int y = 1 + row * 2;
+
+        spawn_enemy(x, y, type);
+        // TODO print to the stats screen the current wave
+    }
 }
 
 void clear_screen_array(void)

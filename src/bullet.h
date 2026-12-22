@@ -16,7 +16,8 @@ typedef enum
 typedef enum
 {
     NORMAL,
-    EXPLODING
+    EXPLODING,
+    ROCKET
 } BulletType;
 
 typedef struct
@@ -32,6 +33,7 @@ typedef struct
 extern Bullet bullets[MAX_BULLETS];
 extern const char normal_bullet_model;
 extern const char exploding_bullet_model;
+extern const char rocket_bullet_model;
 
 char get_bullet_model(BulletType type);
 void update_bullets(Player *player, int *score);

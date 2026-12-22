@@ -50,6 +50,7 @@ void draw_pause_screen(void)
     printf("\n");
     center_text("Press E to contnue", term_cols);
     center_text("Press U to upgrade", term_cols);
+    center_text("Press S to save game", term_cols);
     printf(RED);
     center_text("Press Q to quit", term_cols);
     printf(RESET);

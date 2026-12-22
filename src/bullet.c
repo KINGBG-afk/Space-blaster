@@ -3,11 +3,11 @@
 #include "player.h"
 #include "upgrades.h"
 #include "drop.h"
-
 #include "enemy.h"
 
 const char normal_bullet_model = '|';
 const char exploding_bullet_model = 'O';
+const char rocket_bullet_model = 'V';
 Bullet bullets[MAX_BULLETS];
 
 char get_bullet_model(BulletType type)
@@ -18,6 +18,8 @@ char get_bullet_model(BulletType type)
         return normal_bullet_model;
     case EXPLODING:
         return exploding_bullet_model;
+    case ROCKET:
+        return rocket_bullet_model;
 
     default:
         return '-';
@@ -113,6 +115,9 @@ int spawn_bullet(BulletOwner owner, int x, int y, BulletType type)
                 break;
             case EXPLODING:
                 bullets[i].damage = 2;
+                break;
+            case ROCKET:
+                bullets[i].damage = 3;
                 break;
 
             default:

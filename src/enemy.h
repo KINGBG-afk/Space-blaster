@@ -3,13 +3,13 @@
 #ifndef ENEMY_H
 #define ENEMY_H
 
-#define MAX_ENEMIES 30
+#define MAX_ENEMIES 25
 
 typedef enum
 {
-    Steve,
-    Robert,
-    Gorge,
+    STEVE,
+    ROBERT,
+    GORGE,
 } EnemyType;
 
 typedef struct
@@ -27,6 +27,7 @@ typedef struct
 
 extern const char *steve_model[];
 extern const char *robert_model[];
+extern const char *gorge_model[];
 
 extern Enemy enemies[MAX_ENEMIES];
 
@@ -35,5 +36,6 @@ int get_enemy_width(EnemyType type);
 int get_enemy_height(EnemyType type);
 int spawn_enemy(int x, int y, EnemyType type);
 int damage_enemy(Enemy *enemy, int damage);
-
+EnemyType get_random_enemy(void);
+int count_enemies_alive(void);
 #endif
