@@ -134,7 +134,7 @@ int save_game_state(SaveData *data, int slot)
     fprintf(file, "%d\n", data->score);
 
     // we have 4 upgrades in total so 4 it is
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < UPGRADE_COUNT; i++)
         fprintf(file, "%d\n", data->upgrade_levels[i]);
 
     fclose(file);
@@ -172,7 +172,7 @@ int load_game_state(SaveData *data, int slot)
         return 0;
     }
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; UPGRADE_COUNT; i++)
     {
         if (fscanf(file, "%d", &tmp.upgrade_levels[i]) != 1)
         {
@@ -187,7 +187,7 @@ int load_game_state(SaveData *data, int slot)
     if (tmp.coins < 0 || tmp.score < 0)
         return 0;
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < UPGRADE_COUNT; i++)
     {
         if (tmp.upgrade_levels[i] < 1)
             return 0;
@@ -218,7 +218,7 @@ void save_current_state(int slot, int coins, int score)
     data.coins = coins;
     data.score = score;
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < UPGRADE_COUNT; i++)
         data.upgrade_levels[i] = upgrades[i].level;
 
     save_game_state(&data, slot);

@@ -1,11 +1,11 @@
 #ifndef DROP_H
+#define DROP_H
 
 #include "upgrades.h"
 #include "player.h"
 
-#define DROP_H
 
-#define MAX_DROPS 15
+#define MAX_DROPS 30
 #define DROP_CHANCE 12
 
 typedef struct

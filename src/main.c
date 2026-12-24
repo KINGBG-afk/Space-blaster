@@ -4,6 +4,10 @@
 #include "game.h"
 #include "utils.h"
 
+// static meaning only this .c file can access it
+// volatile meaning dissables copiler optimizations for this variable
+// sig_atomic_t is a type for communication between a signal handler and the program
+
 static volatile sig_atomic_t resized = 1;
 
 static void on_resize(int sig)

@@ -1,7 +1,7 @@
 #include "timer.h"
 
 // again windows had to be different hehe
-#if defined(_WIN32) || defined(_WIN64)
+#ifdef _WIN32
 
 #include <windows.h>
 
@@ -64,6 +64,7 @@ double get_time(void)
 
 void limit_fps(int fps)
 {
+    // we use static to preserve the value between func calls
     static struct timespec previous = {0};
     struct timespec now;
 

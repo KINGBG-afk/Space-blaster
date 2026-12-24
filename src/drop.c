@@ -7,9 +7,9 @@ Drop drops[MAX_DROPS];
 
 void spawn_drop(int x, int y)
 {
-    // TODO add this when final build is done
-    // if (rand() % 100 >= DROP_CHANCE)
-    //     return;
+    
+    if (rand() % 100 >= DROP_CHANCE)
+        return;
 
     for (int i = 0; i < MAX_DROPS; i++)
     {
@@ -26,7 +26,7 @@ void spawn_drop(int x, int y)
             else if (roll < 70)
                 drops[i].upgrade_id = DOUBLE_DAMAGE;
             else
-                drops[i].upgrade_id = SHEILD;
+                drops[i].upgrade_id = SHIELD;
 
             break;
         }
@@ -57,8 +57,8 @@ void update_drops(Player *player)
         {
             switch (drop->upgrade_id)
             {
-            case SHEILD:
-                upgrades[SHEILD].active = 1;
+            case SHIELD:
+                upgrades[SHIELD].active = 1;
                 break;
 
             case HEAL:

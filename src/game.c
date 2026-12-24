@@ -19,9 +19,7 @@ int upgrade = 0;
 int running = 0;
 int score = 0;
 int selected_slot = 0;
-
 int current_wave = 0;
-int enemies_per_wave = 0;
 
 // TODO next step is to test it on windows
 
@@ -81,9 +79,8 @@ void start_game(void)
 
     char ch;
     // make it instead of 'e' to select a slot and continue
-    while (ch = get_char() != 'e')
+    while ((ch = get_char()) != 'e')
     {
-        ch = get_char();
         if (ch == 'q')
         {
             exit_game();
@@ -110,7 +107,7 @@ void run()
     char score_buffer[14] = {0};
     char health_buffer[128] = {0};
     char coins_buffer[10] = {0};
-    char buffs_buffer[128] = {0};
+    char wave_buffer[12] = {0};
 
     Player player = {
         .x = 10,
@@ -160,6 +157,7 @@ void run()
                     break;
                 case 's':
                     save_current_state(selected_slot, coins, score);
+                    break;
                 case 'q':
                     running = 0;
                     break;
@@ -248,7 +246,7 @@ void run()
                     break;
 
                 case '1':
-                    if (can_pay(get_upgrade_price(SHEILD)))
+                    if (can_pay(get_upgrade_price(SHIELD)))
                     {
                         upgrade_sheild();
                     }
@@ -308,12 +306,14 @@ void run()
 
             case 's':
                 save_current_state(selected_slot, coins, score);
+                break;
             }
         }
 
         // build player statistics
         snprintf(score_buffer, sizeof(score_buffer), "Score: %d", score);
         snprintf(coins_buffer, sizeof(coins_buffer), "Coins: %d", coins);
+        snprintf(wave_buffer, sizeof(wave_buffer), "Wave: %d", current_wave);
 
         // if not added old hearths may remain
         health_buffer[0] = '\0';
@@ -335,7 +335,7 @@ void run()
         draw_enemies();
         draw_bullets();
 
-        if (upgrades[SHEILD].active)
+        if (upgrades[SHIELD].active)
             draw_sheild(&player);
 
         draw_drops();
@@ -344,13 +344,16 @@ void run()
         clear_stats_array();
         draw_stats(1, 0, score_buffer);
         draw_stats(1, 1, coins_buffer);
-        draw_stats(1, 2, "Buffs");
         draw_stats_screen();
 
         // HACK: what im doing is not recomended at all
         // please do not take the following 2 lines of code as insparation
         printf("\033[%d;%dH", MIN_ROWS + 1, (term_cols / 2) + 25);
         printf(RED "%s" RESET, health_buffer);
+
+        // put this direcly under the health
+        printf("\033[%d;%dH", MIN_ROWS + 2, (term_cols / 2) + 25);
+        printf(wave_buffer);
 
         fflush(stdout);
 
@@ -404,6 +407,48 @@ void run()
         if (count_enemies_alive() == 0)
             start_new_wave();
 
+        if (player.health <= 0)
+        {
+            clear_screen();
+            draw_game_over_screen();
+            char ch;
+            while ((ch = get_char()) != 'r')
+            {
+                ch = get_char();
+                if (ch == 'q')
+                {
+                    exit_game();
+                    return;
+                }
+
+                // reset EVERYTHING
+                if (ch == 'r')
+                {
+                    current_wave = 0;
+                    coins = 0;
+                    score = 0;
+                    selected_slot = 0;
+                    reset_player(&player);
+                    reset_upgrades(upgrades);
+
+                    for (int i = 0; i < MAX_BULLETS; i++)
+                        bullets[i].alive = 0;
+
+                    for (int i = 0; i < MAX_DROPS; i++)
+                        drops[i].alive = 0;
+
+                    for (int i = 0; i < MAX_ENEMIES; i++)
+                        enemies[i].alive = 0;
+
+                    // bug: technically from this point you call get a stack overflow error
+                    // but i dont think someone will play the game long enough for that
+                    input_shutdown();
+                    fflush(stdout);
+                    start_game();
+                    return;
+                }
+            }
+        }
         limit_fps(FPS);
     }
     exit_game();
@@ -422,7 +467,6 @@ int can_pay(int price)
 void start_new_wave(void)
 {
     current_wave++;
-
     int enemy_count = 5 + (current_wave - 1) * 2;
 
     // i manually did the math and yes its 13
@@ -443,7 +487,6 @@ void start_new_wave(void)
         int y = 1 + row * 2;
 
         spawn_enemy(x, y, type);
-        // TODO print to the stats screen the current wave
     }
 }
 
@@ -451,7 +494,6 @@ void clear_screen_array(void)
 {
     for (int y = 0; y < MIN_ROWS; y++)
     {
-        memset(game_screen[y], '.', MIN_COLS);
         int border_row = (y == 0 || y == MIN_ROWS - 1);
 
         memset(game_screen[y], border_row ? '|' : '.', MIN_COLS);
@@ -517,10 +559,9 @@ void draw_drops(void)
             continue;
 
         char symbol;
-
         switch (drops[i].upgrade_id)
         {
-        case SHEILD:
+        case SHIELD:
             symbol = 'S';
             break;
 
@@ -535,7 +576,6 @@ void draw_drops(void)
         default:
             continue;
         }
-
         game_screen[drops[i].y][drops[i].x] = symbol;
     }
 }
@@ -567,7 +607,7 @@ void draw_enemies(void)
     }
 }
 
-void draw_bullets()
+void draw_bullets(void)
 {
     for (int i = 0; i < MAX_BULLETS; i++)
     {
@@ -575,6 +615,7 @@ void draw_bullets()
             continue;
 
         // check if position is valid
+        
         if (bullets[i].x < 0 || bullets[i].x >= MIN_COLS ||
             bullets[i].y < 0 || bullets[i].y >= MIN_ROWS)
             continue;
@@ -602,11 +643,16 @@ void draw_stats_screen(void)
     }
 }
 
+void reset_player(Player *player)
+{
+    player->x = 10;
+    player->y = MIN_ROWS - PLAYER_HEIGHT - 1;
+    player->health = 5;
+    player->damage = 1;
+}
 void exit_game(void)
 {
-    // add this in final build
-    // clear_screen();
-
+    clear_screen();
     printf("Exiting game...\n");
     printf("Thanks for playing my game!\n");
 

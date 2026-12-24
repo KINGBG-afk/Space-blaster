@@ -15,7 +15,7 @@ typedef enum
 
 typedef enum
 {
-    SHEILD,
+    SHIELD,
     FIRE_RATE,
     HEAL,
     DOUBLE_DAMAGE,
@@ -39,6 +39,7 @@ typedef struct
 
 extern Upgrade upgrades[UPGRADE_COUNT];
 
+void reset_upgrades(Upgrade *upgrades);
 void activate_shield(void);
 void activate_double_damage(void);
 void update_double_damage(void);

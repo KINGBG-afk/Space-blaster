@@ -5,7 +5,7 @@
 #define MIN_ROWS 25
 #define MIN_COLS 84
 
-#define STATS_ROWS 4
+#define STATS_ROWS 3
 
 // externs means that it will be defined in utils.c
 extern unsigned short term_cols;

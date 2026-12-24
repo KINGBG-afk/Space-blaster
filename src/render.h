@@ -36,6 +36,7 @@ void draw_main_screen(void)
     center_text(" |___________________________________|\n", term_cols);
     printf(RESET);
     center_text("Press E to play", term_cols);
+    center_text("Press S to save game at any time", term_cols);
     center_text("Press Q to exit", term_cols);
 }
 
@@ -68,6 +69,21 @@ void draw_upgrade_screen(void)
     printf("\n");
     center_text("Press E to contnue", term_cols);
     center_text("Press P to pause", term_cols);
+    printf(RED);
+    center_text("Press Q to quit", term_cols);
+    printf(RESET);
+}
+
+void draw_game_over_screen(void)
+{
+    center_text("  ____                       ___                 ", term_cols);
+    center_text(" / ___| __ _ _ __ ___   ___ / _ \\__   _____ _ __ ", term_cols);
+    center_text("| |  _ / _` | '_ ` _ \\ / _ \\ | | \\ \\ / / _ \\ '__|", term_cols);
+    center_text("| |_| | (_| | | | | | |  __/ |_| |\\ V /  __/ |   ", term_cols);
+    center_text(" \\____|\\__,_|_| |_| |_|\\___|\\___/  \\_/ \\___|_|   ", term_cols);
+
+    printf("\n\n");
+    center_text("Press R to restart", term_cols);
     printf(RED);
     center_text("Press Q to quit", term_cols);
     printf(RESET);

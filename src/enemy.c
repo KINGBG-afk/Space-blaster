@@ -48,7 +48,7 @@ int get_enemy_width(EnemyType type)
 
     default:
         return -1;
-    };
+    }
 }
 
 int get_enemy_height(EnemyType type)
@@ -64,7 +64,7 @@ int get_enemy_height(EnemyType type)
 
     default:
         return -1;
-    };
+    }
 }
 int spawn_enemy(int x, int y, EnemyType type)
 {
@@ -81,8 +81,6 @@ int spawn_enemy(int x, int y, EnemyType type)
 
             switch (type)
             {
-                // TODO when waves are added health needs to be calculated with a formula perhaps
-                // bc on later waves the plaver will be stronger
             case STEVE:
                 enemies[i].health = 5;
                 enemies[i].bullet_type = NORMAL;

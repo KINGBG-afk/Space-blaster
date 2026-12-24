@@ -10,6 +10,12 @@ const char exploding_bullet_model = 'O';
 const char rocket_bullet_model = 'V';
 Bullet bullets[MAX_BULLETS];
 
+// heper func
+static int in_box(int px, int py, int x, int y, int w, int h)
+{
+    return px >= x && px < x + w && py >= y && py < y + h;
+}
+
 char get_bullet_model(BulletType type)
 {
     switch (type)
@@ -50,8 +56,10 @@ void update_bullets(Player *player, int *score)
                 continue;
 
             // check if bullet hit something
-            if ((bullet->x >= enemies[j].x && bullet->x <= enemies[j].x + get_enemy_width(enemies[j].enemy_type)) &&
-                (bullet->y >= enemies[j].y && bullet->y <= enemies[j].y + get_enemy_height(enemies[j].enemy_type)) &&
+            if (
+                in_box(
+                    bullet->x, bullet->y, enemies[j].x, enemies[j].y,
+                    get_enemy_width(enemies[j].enemy_type), get_enemy_height(enemies[j].enemy_type)) &&
                 bullet->owner == PLAYER)
             {
                 int was_alive = enemies[j].alive;
@@ -60,19 +68,18 @@ void update_bullets(Player *player, int *score)
                 *score += damage_enemy(
                               &enemies[j],
                               upgrades[DOUBLE_DAMAGE].active
-                                  ? bullet->damage * upgrades[DOUBLE_DAMAGE].value
+                                  ? bullet->damage * 2
                                   : bullet->damage) *
                           10;
 
                 if (was_alive && !enemies[j].alive)
-                    spawn_drop(enemies[j].x + get_enemy_width(enemies[j].enemy_type) / 2, enemies[i].y);
-
+                    spawn_drop(enemies[j].x + get_enemy_width(enemies[j].enemy_type) / 2, enemies[j].y);
                 bullet->alive = 0;
                 break;
             }
 
             // check if sheild upgrade is active and hit
-            else if (upgrades[SHEILD].active &&
+            else if (upgrades[SHIELD].active &&
                      bullet->x >= player->x - 1 &&
                      bullet->x <= player->x + 4 &&
                      bullet->y == player->y - 2 &&
@@ -83,8 +90,8 @@ void update_bullets(Player *player, int *score)
                 break;
             }
 
-            else if ((bullet->x >= player->x && bullet->x <= player->x + PLAYER_WIDTH) &&
-                     (bullet->y >= player->y && bullet->y <= player->y + PLAYER_HEIGHT) && bullet->owner == ENEMY)
+            else if (
+                in_box(bullet->x, bullet->y, player->x, player->y, PLAYER_WIDTH, PLAYER_HEIGHT) && bullet->owner == ENEMY)
             {
                 // hits player
                 damage_player(player, bullet->damage);
