@@ -3,7 +3,6 @@
 #include <string.h>
 #include "utils.h"
 #include <unistd.h>
-#include <sys/ioctl.h>
 
 unsigned short term_cols = MIN_COLS;
 unsigned short term_rows = MIN_ROWS;
@@ -11,12 +10,14 @@ unsigned short term_rows = MIN_ROWS;
 // gotta love how windows is trying to be different
 #if defined(_WIN32) || defined(_WIN64)
 #include <conio.h>
+#include <windows.h>
 char get_char(void)
 {
     return _getch();
 }
 
 #else
+#include <sys/ioctl.h>
 #include <termios.h>
 char get_char()
 {
@@ -48,7 +49,7 @@ char get_char()
 
 void clear_screen()
 {
-#if defined(_WIN32) || defined(_WIN64)
+#ifdef _WIN32
     system("cls");
 #else
     system("clear");
@@ -75,23 +76,68 @@ void center_text_width(const char *s, int n)
     printf("%*s%s%*s", padding, "", s, n - padding - len, "");
 }
 
-int terminal_size_ok()
+#ifdef _WIN32
+    #include <windows.h>
+#else
+    #include <sys/ioctl.h>
+    #include <unistd.h>
+#endif
+
+int terminal_size_ok(void)
 {
+    int cols, rows;
+
+#ifdef _WIN32
+    CONSOLE_SCREEN_BUFFER_INFO csbi;
+
+    HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
+
+    if (!GetConsoleScreenBufferInfo(console, &csbi))
+        return 0;
+
+    cols = csbi.srWindow.Right - csbi.srWindow.Left + 1;
+    rows = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
+
+#else
     struct winsize ws;
+
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1)
         return 0;
 
-    return ws.ws_col >= MIN_COLS && ws.ws_row > MIN_ROWS + STATS_ROWS;
+    cols = ws.ws_col;
+    rows = ws.ws_row;
+#endif
+
+    return cols >= MIN_COLS && rows > MIN_ROWS + STATS_ROWS;
 }
 
 int update_terminal_size(void)
 {
+    int cols, rows;
+
+#ifdef _WIN32
+    CONSOLE_SCREEN_BUFFER_INFO csbi;
+
+    HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
+
+    if (!GetConsoleScreenBufferInfo(console, &csbi))
+        return 1;
+
+    cols = csbi.srWindow.Right - csbi.srWindow.Left + 1;
+    rows = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
+
+#else
     struct winsize ws;
 
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1)
         return 1;
 
-    term_cols = ws.ws_col;
-    term_rows = ws.ws_row;
+    cols = ws.ws_col;
+    rows = ws.ws_row;
+#endif
+
+    term_cols = cols;
+    term_rows = rows;
+
     return 0;
 }

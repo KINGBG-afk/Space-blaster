@@ -36,14 +36,10 @@ const char **get_enemy_model(EnemyType type)
 }
 int get_enemy_width(EnemyType type)
 {
-    // question? should we just make it return 4 instead of a switch case?
+    // they are all the same size
     switch (type)
     {
-    case STEVE:
-        return 4;
-    case ROBERT:
-        return 4;
-    case GORGE:
+    case STEVE || ROBERT || GORGE:
         return 4;
 
     default:
@@ -55,11 +51,7 @@ int get_enemy_height(EnemyType type)
 {
     switch (type)
     {
-    case STEVE:
-        return 2;
-    case ROBERT:
-        return 2;
-    case GORGE:
+    case STEVE || ROBERT || GORGE:
         return 2;
 
     default:

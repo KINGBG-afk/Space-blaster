@@ -13,7 +13,7 @@ double double_damage_expires = 0.0;
 Upgrade upgrades[UPGRADE_COUNT] = {
     // ID             tyoe      level   factor   value  min_value   active   cost
     {SHIELD,          TIMED,      1,      2,      10,       20,       0,    5},
-    {FIRE_RATE,       PERNAMENT,  1,      0.8,    1.40,     0.25,     1,    5},
+    {FIRE_RATE,       PERNAMENT,  1,      0.8,    1.30,     0.25,     1,    5},
     {HEAL,            PERNAMENT,  1,      2,      1,        5,        1,    5},
     {DOUBLE_DAMAGE,   TIMED,      1,      2,      3,        10,       0,    5}};
 

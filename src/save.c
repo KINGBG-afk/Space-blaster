@@ -172,7 +172,7 @@ int load_game_state(SaveData *data, int slot)
         return 0;
     }
 
-    for (int i = 0; UPGRADE_COUNT; i++)
+    for (int i = 0; i < UPGRADE_COUNT; i++)
     {
         if (fscanf(file, "%d", &tmp.upgrade_levels[i]) != 1)
         {

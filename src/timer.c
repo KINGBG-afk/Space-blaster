@@ -7,41 +7,51 @@
 
 void limit_fps(int fps)
 {
+    if (fps <= 0)
+        return;
+
     static LARGE_INTEGER frequency;
-    static int initialized = 0;
-
-    if (!initialized)
-    {
-        QueryPerformanceFrequency(&frequency);
-        initialized = 1;
-    }
-
     static LARGE_INTEGER previous = {0};
-    LARGE_INTEGER now;
 
+    if (frequency.QuadPart == 0)
+        QueryPerformanceFrequency(&frequency);
+
+    LARGE_INTEGER now;
     QueryPerformanceCounter(&now);
+
     if (previous.QuadPart == 0)
     {
         previous = now;
         return;
     }
 
-    double target = 1.0 / fps;
-    double elapsed = (double)(now.QuadPart - previous.QuarPart) / frequency.QuadPart;
+    const double target = 1.0 / fps;
+
+    double elapsed =
+        (double)(now.QuadPart - previous.QuadPart) / frequency.QuadPart;
 
     if (elapsed < target)
     {
-        DWORD miliseconds = (DWORD)((target - elapsed) * 1000.0);
+        double remaining = target - elapsed;
 
-        if (miliseconds > 0)
+        // first time in my life needing to leave room for a sleep func
+        if (remaining > 0.002)
+            Sleep((DWORD)((remaining - 0.001) * 1000.0));
+
+        // wait until the actual target duration has passed
+        do
         {
-            Sleep(miliseconds);
-        }
+            QueryPerformanceCounter(&now);
 
-        previous = now;
+            elapsed =
+                (double)(now.QuadPart - previous.QuadPart) /
+                frequency.QuadPart;
+
+        } while (elapsed < target);
     }
-}
 
+    previous = now;
+}
 double get_time(void)
 {
     static LARGE_INTEGER frequency;
@@ -88,7 +98,8 @@ void limit_fps(int fps)
     previous = now;
 }
 
-double get_time(void) {
+double get_time(void)
+{
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
     return now.tv_sec + now.tv_nsec / 1e9;

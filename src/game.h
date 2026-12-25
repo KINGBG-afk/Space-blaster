@@ -3,10 +3,14 @@
 #define GAME_H
 
 #include "player.h"
-
+#ifdef __WIN32
+#define FPS 30
+#else
 #define FPS 20
+#endif
 
 void start_game(void);
+void draw_warning();
 void run(void);
 void reset_player(Player *player);
 int can_pay(int price);

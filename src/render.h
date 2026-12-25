@@ -40,6 +40,15 @@ void draw_main_screen(void)
     center_text("Press Q to exit", term_cols);
 }
 
+void draw_warning()
+{
+    printf("\n" RED);
+    center_text("WARNING!", term_cols);
+    center_text("DO NOT USE Ctrl+C to exit the program!", term_cols);
+    center_text("it may lead to unexpected behavior", term_cols);
+    printf(RESET);
+}
+
 void draw_pause_screen(void)
 {
     center_text("____                          _", term_cols);

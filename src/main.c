@@ -1,39 +1,44 @@
-#include <unistd.h>
+// this is a message to future me:
+//      hate on windows like your life depends on it
+// reason:
+// i had to grow this project with 200 lines of code just bc it wont compile on windows
+
 #include <stdio.h>
-#include <signal.h>
 #include "game.h"
 #include "utils.h"
 
-// static meaning only this .c file can access it
-// volatile meaning dissables copiler optimizations for this variable
-// sig_atomic_t is a type for communication between a signal handler and the program
+#ifdef __WIN32
 
-static volatile sig_atomic_t resized = 1;
-
-static void on_resize(int sig)
+#include <windows.h>
+static void wait_for_resize(void)
 {
-    (void)sig;
-    resized = 1;
+    Sleep(100);
 }
+#else
+#include <time.h>
+
+static void wait_for_resize(void)
+{
+    struct timespec delay = {
+        .tv_sec = 0,
+        .tv_nsec = 100000000};
+
+    nanosleep(&delay, NULL);
+}
+#endif
 
 int main(void)
 {
     // before anything starts
     // hide the cursor
     printf("\033[?25l");
-    
-    struct sigaction sa = {0};
-    sa.sa_handler = on_resize;
-
-    sigemptyset(&sa.sa_mask);
-    sigaction(SIGWINCH, &sa, NULL);
 
     while (!terminal_size_ok())
     {
         clear_screen();
         printf("Game needs to be at least %u columns and %u rows big\n", MIN_COLS, MIN_ROWS + STATS_ROWS);
         printf("Make the window bigger!\n");
-        pause(); // woken by SIGWINCH
+        wait_for_resize();
     }
 
     clear_screen();

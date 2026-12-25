@@ -20,8 +20,9 @@ int running = 0;
 int score = 0;
 int selected_slot = 0;
 int current_wave = 0;
+int slot_valid[MAX_SAVE_SLOTS] = {0};
 
-// TODO next step is to test it on windows
+// TODO next step is to test it on windows - i hate it
 
 // this is what the player will see
 // MIN_ROWS + 1 is for the border - same for MIN_COLS but we also add a null character
@@ -30,7 +31,6 @@ char stats_screen[STATS_ROWS + 1][MIN_COLS + 1];
 
 void start_game(void)
 {
-    // NOTE add this when game is done
 
     // TODO force the user to select a save slot and show it to him
     SaveData slot_data[MAX_SAVE_SLOTS];
@@ -51,6 +51,9 @@ void start_game(void)
             // load the save
             if (load_game_state(&slot_data[i], slot_number))
             {
+                // this prevents selecting corrupted saves
+                slot_valid[i] = i;
+
                 snprintf(slot_text[i], sizeof(slot_text[i]),
                          "Slot %d: Coins: %d; Score %d",
                          slot_number,
@@ -69,18 +72,13 @@ void start_game(void)
         center_text(slot_text[i], term_cols);
     }
 
-    printf("\n" RED);
-    center_text("WARNING!", term_cols);
-    center_text("DO NOT USE Ctrl+C to exit the program!", term_cols);
-    center_text("it may lead to unexpected behavior", term_cols);
-    printf(RESET);
-
-    // TODO handle big characters
+    draw_warning();
 
     char ch;
     // make it instead of 'e' to select a slot and continue
-    while ((ch = get_char()) != 'e')
+    while (1)
     {
+        ch = get_char();
         if (ch == 'q')
         {
             exit_game();
@@ -88,7 +86,24 @@ void start_game(void)
         }
 
         if (ch >= '1' && ch <= '3')
-            selected_slot = ch - '0';
+        {
+            int index = ch - '1';
+
+            if (slot_valid[index])
+                selected_slot = index + 1;
+
+            if (selected_slot > 0 && selected_slot < 4)
+            {
+                SaveData *data = &slot_data[selected_slot - 1];
+
+                coins = data->coins;
+                score = data->score;
+
+                for (int i = 0; i < UPGRADE_COUNT; i++)
+                    upgrades[i].level = data->upgrade_levels[i];
+            }
+            break;
+        }
     }
 
     run();
@@ -113,7 +128,7 @@ void run()
         .x = 10,
         .y = MIN_ROWS - PLAYER_HEIGHT - 1, // move to the bottom of the screen
         .health = 5,
-        .damage = 1,
+        .damage = 20,
     };
 
     // bullets update 20 times a second so we need to limit it
@@ -615,7 +630,7 @@ void draw_bullets(void)
             continue;
 
         // check if position is valid
-        
+
         if (bullets[i].x < 0 || bullets[i].x >= MIN_COLS ||
             bullets[i].y < 0 || bullets[i].y >= MIN_ROWS)
             continue;
@@ -650,6 +665,7 @@ void reset_player(Player *player)
     player->health = 5;
     player->damage = 1;
 }
+
 void exit_game(void)
 {
     clear_screen();
