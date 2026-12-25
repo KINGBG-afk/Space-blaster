@@ -12,7 +12,7 @@
 #include <windows.h>
 static void wait_for_resize(void)
 {
-    Sleep(100);
+    Sleep(1000);
 }
 #else
 #include <time.h>

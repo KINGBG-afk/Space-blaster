@@ -39,7 +39,9 @@ int get_enemy_width(EnemyType type)
     // they are all the same size
     switch (type)
     {
-    case STEVE || ROBERT || GORGE:
+    case STEVE:
+    case ROBERT:
+    case GORGE:
         return 4;
 
     default:
@@ -51,7 +53,9 @@ int get_enemy_height(EnemyType type)
 {
     switch (type)
     {
-    case STEVE || ROBERT || GORGE:
+    case STEVE:
+    case ROBERT:
+    case GORGE:
         return 2;
 
     default:
@@ -109,22 +113,9 @@ int damage_enemy(Enemy *enemy, int damage)
     {
         enemy->alive = 0;
 
-        switch (enemy->enemy_type)
-        {
-        case STEVE:
-            coins++;
-            return 1;
-        case ROBERT:
-            coins += 2;
-            return 2;
-        case GORGE:
-            coins += 3;
-            return 3;
-
-        default:
-            break;
+        // this single line removes 14 lines long switch case
+        coins += enemy->enemy_type + 1;
         }
-    }
     return 0;
 }
 

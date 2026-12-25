@@ -4,7 +4,7 @@
 
 #include "player.h"
 #ifdef __WIN32
-#define FPS 30
+#define FPS 35
 #else
 #define FPS 20
 #endif

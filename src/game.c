@@ -20,7 +20,6 @@ int running = 0;
 int score = 0;
 int selected_slot = 0;
 int current_wave = 0;
-int slot_valid[MAX_SAVE_SLOTS] = {0};
 
 // TODO next step is to test it on windows - i hate it
 
@@ -32,10 +31,11 @@ char stats_screen[STATS_ROWS + 1][MIN_COLS + 1];
 void start_game(void)
 {
 
-    // TODO force the user to select a save slot and show it to him
+    clear_screen();
     SaveData slot_data[MAX_SAVE_SLOTS];
     int slot_available[MAX_SAVE_SLOTS];
     char slot_text[MAX_SAVE_SLOTS][128];
+    int slot_valid[MAX_SAVE_SLOTS] = {0};
 
     draw_main_screen();
     center_text("Select your save slot", term_cols);

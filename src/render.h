@@ -33,9 +33,9 @@ void draw_main_screen(void)
     center_text("|         Press SPACE to shoot      |", term_cols);
     center_text("|     Press U for upgrade menu      |", term_cols);
     center_text("|         Press P to pause          |", term_cols);
-    center_text(" |___________________________________|\n", term_cols);
-    printf(RESET);
-    center_text("Press E to play", term_cols);
+    center_text("|___________________________________|", term_cols);
+    printf(RESET"\n\n");
+    center_text("Press a number (1-3) to select a save slot and play", term_cols);
     center_text("Press S to save game at any time", term_cols);
     center_text("Press Q to exit", term_cols);
 }
