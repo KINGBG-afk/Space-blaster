@@ -21,7 +21,7 @@ typedef enum
     DOUBLE_DAMAGE,
     UPGRADE_COUNT
     // since these are numbers if UPGRADE_COUNT stays at the bottom
-    //  we will now how many upgrades there are (i'm lazy to count them)
+    // we will now how many upgrades there are (i'm lazy to count them)
 
 } UpgradeID;
 

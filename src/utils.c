@@ -24,25 +24,18 @@ char get_char()
     struct termios oldt, newt;
     char ch;
 
-    // get current terminal settings
     tcgetattr(STDIN_FILENO, &oldt);
     newt = oldt;
 
-    // dissable line buffering and local echo
     newt.c_lflag &= ~(ICANON | ECHO);
 
-    // read one character at a time
     newt.c_cc[VMIN] = 1;
     newt.c_cc[VTIME] = 0;
 
-    // apply new settings
     tcsetattr(STDIN_FILENO, TCSANOW, &newt);
-
     read(STDIN_FILENO, &ch, 1);
 
-    // revert to the old settingsu
     tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
-
     return ch;
 }
 #endif
@@ -88,10 +81,14 @@ int terminal_size_ok(void)
     int cols, rows;
 
 #ifdef _WIN32
+
+    // structure containing console info
     CONSOLE_SCREEN_BUFFER_INFO csbi;
 
+    // with this we tell windows we want the std output stream
     HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 
+    // retrieve console info
     if (!GetConsoleScreenBufferInfo(console, &csbi))
         return 0;
 
@@ -99,8 +96,11 @@ int terminal_size_ok(void)
     rows = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
 
 #else
+
+    // struct to store terminal dimensions
     struct winsize ws;
 
+    // retrieve console info
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1)
         return 0;
 

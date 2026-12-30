@@ -76,6 +76,7 @@ void upgrade_sheild(void)
 {
     Upgrade *sheild = get_upgrade(SHIELD);
     // not my proudest work but min_value is actually its max_value
+    // yeah no very well thought
     if (sheild->value < sheild->min_value)
     {
         sheild->value *= sheild->upgrade_factor;

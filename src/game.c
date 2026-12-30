@@ -157,6 +157,7 @@ void run()
             continue;
         }
 
+        #pragma region pause menu
         if (paused == 1)
         {
             clear_screen();
@@ -186,7 +187,9 @@ void run()
 
             continue;
         }
+        #pragma endregion 
 
+        #pragma region upgrade menu
         if (upgrade == 1)
         {
             clear_screen();
@@ -288,6 +291,7 @@ void run()
             }
             continue;
         }
+        #pragma endregion
 
         int key = input_poll();
         if (key != -1)
@@ -367,7 +371,7 @@ void run()
 
         fflush(stdout);
 
-        // update game elements
+        #pragma region update game elements
         // bullets
         if (!control_bullet_update)
         {
@@ -411,6 +415,7 @@ void run()
             update_drops(&player);
 
         update_double_damage();
+        #pragma endregion
 
         if (count_enemies_alive() == 0)
             start_new_wave();
@@ -437,7 +442,7 @@ void run()
                     score = 0;
                     selected_slot = 0;
                     reset_player(&player);
-                    reset_upgrades(&upgrades);
+                    reset_upgrades(upgrades);
 
                     for (int i = 0; i < MAX_BULLETS; i++)
                         bullets[i].alive = 0;
@@ -515,6 +520,7 @@ void clear_stats_array(void)
     }
 }
 
+#pragma region drawing logic
 // maybe these will be moved to render.h too
 void draw_stats(int x, int y, char *s)
 {
@@ -640,6 +646,7 @@ void draw_stats_screen(void)
         center_text(stats_screen[y], term_cols);
     }
 }
+#pragma endregion
 
 void reset_player(Player *player)
 {
