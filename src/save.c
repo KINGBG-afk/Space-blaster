@@ -6,24 +6,24 @@
 #include <string.h>
 
 // windows just had to be different ig
-#ifdef __WIN32
+#ifdef _WIN32
 #include <windows.h>
 #include <direct.h>
 
-#define PATH_SEPERATOR '\\'
+#define PATH_SEPARATOR '\\'
 
 #else
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <errno.h>
 
-#define PATH_SEPERATOR '/'
+#define PATH_SEPARATOR '/'
 
 #endif
 
 static int create_directory(const char *path)
 {
-#ifdef __WIN32
+#ifdef _WIN32
     if (CreateDirectoryA(path, NULL))
     {
         return 1;
@@ -104,13 +104,13 @@ int get_save_path(char *buffer, size_t size, int slot)
 
     char directory[1024];
 
-    if (snprintf(directory, sizeof(directory), "%s%cSpace-Blaster", base_dir, PATH_SEPERATOR) >= (int)sizeof(directory))
+    if (snprintf(directory, sizeof(directory), "%s%cSpace-Blaster", base_dir, PATH_SEPARATOR) >= (int)sizeof(directory))
         return 0;
 
     if (!create_directories(directory))
         return 0;
 
-    if (snprintf(buffer, size, "%s%csave_%d.dat", directory, PATH_SEPERATOR, slot) >= (int)size)
+    if (snprintf(buffer, size, "%s%csave_%d.dat", directory, PATH_SEPARATOR, slot) >= (int)size)
         return 0;
 
     return 1;
@@ -132,6 +132,7 @@ int save_game_state(SaveData *data, int slot)
     fprintf(file, "SPACE_BLASTER 1\n");
     fprintf(file, "%d\n", data->coins);
     fprintf(file, "%d\n", data->score);
+    fprintf(file, "%d\n", data->wave);
 
     // we have 4 upgrades in total so 4 it is
     for (int i = 0; i < UPGRADE_COUNT; i++)
@@ -166,7 +167,8 @@ int load_game_state(SaveData *data, int slot)
     SaveData tmp;
 
     if (fscanf(file, "%d", &tmp.coins) != 1 ||
-        fscanf(file, "%d", &tmp.score) != 1)
+        fscanf(file, "%d", &tmp.score) != 1 ||
+        fscanf(file, "%d", &tmp.wave) != 1)
     {
         fclose(file);
         return 0;
@@ -212,11 +214,12 @@ int save_exists(int slot)
     fclose(file);
     return 1;
 }
-void save_current_state(int slot, int coins, int score)
+void save_current_state(int slot, int coins, int score, int wave)
 {
     SaveData data;
     data.coins = coins;
     data.score = score;
+    data.wave = wave;
 
     for (int i = 0; i < UPGRADE_COUNT; i++)
         data.upgrade_levels[i] = upgrades[i].level;

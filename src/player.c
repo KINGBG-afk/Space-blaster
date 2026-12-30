@@ -1,9 +1,6 @@
 #include "player.h"
 #include "utils.h"
 
-#define PLAYER_WIDTH 5
-#define PLAYER_HEIGHT 2
-
 const char *player_model[PLAYER_HEIGHT] = {
     " /^\\ ",
     "/W|W\\"};

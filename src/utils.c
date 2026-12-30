@@ -8,7 +8,7 @@ unsigned short term_cols = MIN_COLS;
 unsigned short term_rows = MIN_ROWS;
 
 // gotta love how windows is trying to be different
-#if defined(_WIN32) || defined(_WIN64)
+#ifdef _WIN32
 #include <conio.h>
 #include <windows.h>
 char get_char(void)
@@ -77,10 +77,10 @@ void center_text_width(const char *s, int n)
 }
 
 #ifdef _WIN32
-    #include <windows.h>
+#include <windows.h>
 #else
-    #include <sys/ioctl.h>
-    #include <unistd.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
 #endif
 
 int terminal_size_ok(void)
@@ -139,5 +139,15 @@ int update_terminal_size(void)
     term_cols = cols;
     term_rows = rows;
 
+    return 0;
+}
+
+int can_pay(int coins, int price)
+{
+    if (coins >= price)
+    {
+        coins -= price;
+        return 1;
+    }
     return 0;
 }

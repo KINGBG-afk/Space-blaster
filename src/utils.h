@@ -22,5 +22,6 @@ void center_text_width(const char *s, int n);
 int terminal_size_ok(void); // returns 0 on success otherwise its 1
 int update_terminal_size(void);
 char get_char(void);
+int can_pay(int coins, int price);
 
 #endif

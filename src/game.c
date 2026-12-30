@@ -21,8 +21,6 @@ int score = 0;
 int selected_slot = 0;
 int current_wave = 0;
 
-// TODO next step is to test it on windows - i hate it
-
 // this is what the player will see
 // MIN_ROWS + 1 is for the border - same for MIN_COLS but we also add a null character
 char game_screen[MIN_ROWS + 1][MIN_COLS + 2];
@@ -30,7 +28,6 @@ char stats_screen[STATS_ROWS + 1][MIN_COLS + 1];
 
 void start_game(void)
 {
-
     clear_screen();
     SaveData slot_data[MAX_SAVE_SLOTS];
     int slot_available[MAX_SAVE_SLOTS];
@@ -52,13 +49,14 @@ void start_game(void)
             if (load_game_state(&slot_data[i], slot_number))
             {
                 // this prevents selecting corrupted saves
-                slot_valid[i] = i;
+                slot_valid[i] = 1;
 
                 snprintf(slot_text[i], sizeof(slot_text[i]),
-                         "Slot %d: Coins: %d; Score %d",
+                         "Slot %d: Coins: %d; Score %d; Wave: %d",
                          slot_number,
                          slot_data[i].coins,
-                         slot_data[i].score);
+                         slot_data[i].score,
+                         slot_data[i].wave);
             }
             // if it fails that means its corrupted
             else
@@ -88,24 +86,31 @@ void start_game(void)
         if (ch >= '1' && ch <= '3')
         {
             int index = ch - '1';
-
-            if (slot_valid[index])
-                selected_slot = index + 1;
-
-            if (selected_slot > 0 && selected_slot < 4)
+            if (slot_available[index] && !slot_available[index])
             {
-                SaveData *data = &slot_data[selected_slot - 1];
+                continue;
+            }
+
+            selected_slot = index + 1;
+            if (slot_valid[index]) // existing save
+            {
+
+                SaveData *data = &slot_data[index];
 
                 coins = data->coins;
                 score = data->score;
 
                 for (int i = 0; i < UPGRADE_COUNT; i++)
+                {
                     upgrades[i].level = data->upgrade_levels[i];
+
+                    if (upgrades[i].level < 1)
+                        upgrades[i].level = 1;
+                }
             }
             break;
         }
     }
-
     run();
 }
 
@@ -171,7 +176,7 @@ void run()
                     upgrade = 1;
                     break;
                 case 's':
-                    save_current_state(selected_slot, coins, score);
+                    save_current_state(selected_slot, coins, score, current_wave);
                     break;
                 case 'q':
                     running = 0;
@@ -261,29 +266,23 @@ void run()
                     break;
 
                 case '1':
-                    if (can_pay(get_upgrade_price(SHIELD)))
-                    {
+                    if (can_pay(coins, get_upgrade_price(SHIELD)))
                         upgrade_sheild();
-                    }
+                    break;
 
-                    break;
                 case '2':
-                    if (can_pay(get_upgrade_price(FIRE_RATE)))
-                    {
+                    if (can_pay(coins, get_upgrade_price(FIRE_RATE)))
                         upgrade_fire_rate();
-                    }
                     break;
+
                 case '3':
-                    if (can_pay(get_upgrade_price(HEAL)))
-                    {
+                    if (can_pay(coins, get_upgrade_price(HEAL)))
                         upgrade_heal();
-                    }
                     break;
+
                 case '4':
-                    if (can_pay(get_upgrade_price(DOUBLE_DAMAGE)))
-                    {
+                    if (can_pay(coins, get_upgrade_price(DOUBLE_DAMAGE)))
                         upgrade_double_damage();
-                    }
                     break;
                 }
             }
@@ -291,8 +290,6 @@ void run()
         }
 
         int key = input_poll();
-
-        // handle keys
         if (key != -1)
         {
             switch (key)
@@ -320,7 +317,7 @@ void run()
                 break;
 
             case 's':
-                save_current_state(selected_slot, coins, score);
+                save_current_state(selected_slot, coins, score, current_wave);
                 break;
             }
         }
@@ -341,8 +338,6 @@ void run()
                 sizeof(health_buffer) - pos,
                 RED "♥ " RESET);
         }
-        // used for debug pourpeses only when rendering
-        // clear_screen();
 
         // render
         clear_screen_array();
@@ -413,9 +408,7 @@ void run()
 
         // moves drops the same speed as bullets
         if (!control_bullet_update)
-        {
             update_drops(&player);
-        }
 
         update_double_damage();
 
@@ -444,7 +437,7 @@ void run()
                     score = 0;
                     selected_slot = 0;
                     reset_player(&player);
-                    reset_upgrades(upgrades);
+                    reset_upgrades(&upgrades);
 
                     for (int i = 0; i < MAX_BULLETS; i++)
                         bullets[i].alive = 0;
@@ -455,7 +448,7 @@ void run()
                     for (int i = 0; i < MAX_ENEMIES; i++)
                         enemies[i].alive = 0;
 
-                    // bug: technically from this point you call get a stack overflow error
+                    // bug: technically from this point you can get a stack overflow error
                     // but i dont think someone will play the game long enough for that
                     input_shutdown();
                     fflush(stdout);
@@ -469,22 +462,12 @@ void run()
     exit_game();
 }
 
-int can_pay(int price)
-{
-    if (coins >= price)
-    {
-        coins -= price;
-        return 1;
-    }
-    return 0;
-}
-
 void start_new_wave(void)
 {
     current_wave++;
     int enemy_count = 5 + (current_wave - 1) * 2;
 
-    // i manually did the math and yes its 13
+    // i did the math and yes its 13
     int enemies_per_row = 13;
 
     if (enemy_count > MAX_ENEMIES)

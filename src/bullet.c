@@ -10,7 +10,7 @@ const char exploding_bullet_model = 'O';
 const char rocket_bullet_model = 'V';
 Bullet bullets[MAX_BULLETS];
 
-// heper func
+// helper func
 static int in_box(int px, int py, int x, int y, int w, int h)
 {
     return px >= x && px < x + w && py >= y && py < y + h;

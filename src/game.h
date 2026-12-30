@@ -13,7 +13,6 @@ void start_game(void);
 void draw_warning();
 void run(void);
 void reset_player(Player *player);
-int can_pay(int price);
 void update_double_damage();
 void draw_upgrade_screen();
 void pause_menu();

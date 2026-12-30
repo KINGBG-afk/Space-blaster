@@ -3,7 +3,8 @@
 #ifndef ENEMY_H
 #define ENEMY_H
 
-#define MAX_ENEMIES 25
+// 13 enemies per row on 3 rows
+#define MAX_ENEMIES 39
 
 typedef enum
 {
