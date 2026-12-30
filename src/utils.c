@@ -108,7 +108,7 @@ int terminal_size_ok(void)
     rows = ws.ws_row;
 #endif
 
-    return cols >= MIN_COLS && rows > MIN_ROWS + STATS_ROWS;
+    return cols >= MIN_COLS && rows >= MIN_ROWS + STATS_ROWS;
 }
 
 int update_terminal_size(void)
