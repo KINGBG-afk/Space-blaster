@@ -316,13 +316,6 @@ void run()
                     continue;
                 upgrade = upgrade ? 0 : 1;
                 break;
-            case 'q':
-                running = 0;
-                break;
-
-            case 's':
-                save_current_state(selected_slot, coins, score, current_wave);
-                break;
             }
         }
 
